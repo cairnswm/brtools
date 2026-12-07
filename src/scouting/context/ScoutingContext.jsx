@@ -1,7 +1,23 @@
 import { createContext, useState } from 'react';
-import { API_BASE_URL } from '../../config/api';
+import { SCOUTING_API_BASE_URL } from '../../config/api';
 
 export const ScoutingContext = createContext();
+
+const PAGE_SIZE = 100;
+
+// Map the magicrunez API player shape onto the field names the scouting page uses.
+const normalizePlayer = (p) => ({
+  ...p,
+  id: p.player_id,
+  teamname: p.team_name,
+  nat1: p.nationality,
+  nat2: p.dual_nationality,
+  exp: p.experience,
+  agg: p.aggression,
+  disc: p.discipline,
+  ldr: p.leadership,
+  stars: p.scouting_stars_used
+});
 
 export const ScoutingProvider = ({ children }) => {
   const [filters, setFilters] = useState({
@@ -25,6 +41,7 @@ export const ScoutingProvider = ({ children }) => {
   const [hasSearched, setHasSearched] = useState(false);
   const [isFormCollapsed, setIsFormCollapsed] = useState(false);
   const [totalLoaded, setTotalLoaded] = useState(0);
+  const [totalAvailable, setTotalAvailable] = useState(null);
 
   const buildSearchUrl = (start = 0) => {
     const endpoint = filters.playerType === 'senior' ? 'players' : 'yaplayers';
@@ -38,6 +55,7 @@ export const ScoutingProvider = ({ children }) => {
     if (filters.weightMin) params.append('min_weight', filters.weightMin);
     if (filters.weightMax) params.append('max_weight', filters.weightMax);
     params.append('start', start);
+    params.append('limit', PAGE_SIZE);
 
     // Add sortby only if it's not the default (csr for senior, stars for junior)
     const defaultSort = filters.playerType === 'senior' ? 'csr' : 'stars';
@@ -49,7 +67,7 @@ export const ScoutingProvider = ({ children }) => {
       params.append('sortdir', filters.sortDir);
     }
 
-    return `${API_BASE_URL}/scouting/${endpoint}?${params.toString()}`;
+    return `${SCOUTING_API_BASE_URL}/scouting/${endpoint}?${params.toString()}`;
   };
 
   const fetchSearchResults = async (start = 0) => {
@@ -70,12 +88,15 @@ export const ScoutingProvider = ({ children }) => {
 
       const result = await response.json();
 
+      const players = (result.data || []).map(normalizePlayer);
+      setTotalAvailable(result.meta?.total ?? null);
+
       if (start === 0) {
-        setSearchResults(result.data || []);
-        setTotalLoaded(result.data?.length || 0);
+        setSearchResults(players);
+        setTotalLoaded(players.length);
       } else {
-        setSearchResults(prev => [...prev, ...(result.data || [])]);
-        setTotalLoaded(prev => prev + (result.data?.length || 0));
+        setSearchResults(prev => [...prev, ...players]);
+        setTotalLoaded(prev => prev + players.length);
       }
 
       setHasSearched(true);
@@ -119,6 +140,7 @@ export const ScoutingProvider = ({ children }) => {
     setIsFormCollapsed(false);
     setError(null);
     setTotalLoaded(0);
+    setTotalAvailable(null);
   };
 
   const toggleFormCollapse = () => {
@@ -144,6 +166,7 @@ export const ScoutingProvider = ({ children }) => {
     hasSearched,
     isFormCollapsed,
     totalLoaded,
+    totalAvailable,
     fetchSearchResults,
     fetchNextPage,
     resetSearch,
