@@ -26,6 +26,7 @@ export const ScoutingProvider = ({ children }) => {
     orUncapped: true,
     ageMin: '',
     ageMax: '',
+    useSeasonAge: false,
     heightMin: '',
     heightMax: '',
     weightMin: '',
@@ -48,8 +49,9 @@ export const ScoutingProvider = ({ children }) => {
     const params = new URLSearchParams();
 
     if (filters.nationality) params.append('nationality', filters.nationality);
-    if (filters.ageMin) params.append('min_age', filters.ageMin);
-    if (filters.ageMax) params.append('max_age', filters.ageMax);
+    const ageParam = filters.useSeasonAge ? 'season_age' : 'age';
+    if (filters.ageMin) params.append(`min_${ageParam}`, filters.ageMin);
+    if (filters.ageMax) params.append(`max_${ageParam}`, filters.ageMax);
     if (filters.heightMin) params.append('min_height', filters.heightMin);
     if (filters.heightMax) params.append('max_height', filters.heightMax);
     if (filters.weightMin) params.append('min_weight', filters.weightMin);
@@ -127,6 +129,7 @@ export const ScoutingProvider = ({ children }) => {
       orUncapped: true,
       ageMin: '',
       ageMax: '',
+      useSeasonAge: false,
       heightMin: '',
       heightMax: '',
       weightMin: '',

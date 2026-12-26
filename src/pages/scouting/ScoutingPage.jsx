@@ -2,6 +2,7 @@ import Header from '../../components/Header';
 import { accessElf } from '../../components/accessElf';
 import { useScouting } from '../../scouting/hooks/useScouting';
 import * as XLSX from 'xlsx';
+import { formatBirthday } from '../../utils/formatters';
 
 function ScoutingPage() {
   accessElf.track("Scouting");
@@ -43,6 +44,7 @@ function ScoutingPage() {
       Name: player.name,
       Team: player.teamname,
       Age: player.age,
+      Birthday: formatBirthday(player.birthday),
       Nationality: player.nat1 + (player.nat2 ? `/${player.nat2}` : ''),
       'Capped For': player.capped_for || '',
       Height: player.height,
@@ -192,7 +194,8 @@ function ScoutingPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Age Range
               </label>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center gap-4">
+              <div className="grid grid-cols-2 gap-4 flex-1">
                 <div>
                   <input
                     type="number"
@@ -215,6 +218,16 @@ function ScoutingPage() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={filters.useSeasonAge}
+                  onChange={(e) => handleFilterChange('useSeasonAge', e.target.checked)}
+                  className="w-4 h-4 accent-blue-600"
+                />
+                <span className="text-sm font-medium text-gray-700">Season Age</span>
+              </label>
               </div>
             </div>
 
@@ -379,6 +392,7 @@ function ScoutingPage() {
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Team</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Birthday</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nat</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Height</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weight</th>
@@ -412,6 +426,7 @@ function ScoutingPage() {
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{player.teamname}</td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{player.age}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{formatBirthday(player.birthday)}</td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
                               {player.capped_for && player.capped_for === player.nat1 ? (
                                 <span className="font-bold">{player.nat1}</span>
