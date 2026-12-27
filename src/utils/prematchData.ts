@@ -199,9 +199,10 @@ const unavailableReason = (
 // ── Loading ───────────────────────────────────────────────────────────────
 
 /**
- * Builds a pre-match report, taking each team's lineup from the best source
- * there is: what was played, else what has been submitted, else a prediction
- * from its recent matches.
+ * Builds a pre-match report from what was played, else from the submitted
+ * lineups, else from a prediction based on recent matches. Both teams' lineups
+ * are confirmed at the same time, so one is never confirmed and the other
+ * predicted.
  */
 export const loadPrematch = async (
   type: FixtureType,
@@ -239,17 +240,24 @@ export const loadPrematch = async (
   // A reporter's summary only exists once the match has been played.
   const reporter = toReporterSummary(reporterJson.data);
 
+  // A lineup that cannot be read is treated as not there: the next source is used.
+  const [homeSubmitted, guestSubmitted] = await Promise.all(
+    SIDES.map((side) => loadLineup(type, id, teamIds[side], memberKey).catch(() => null)),
+  );
+  // Before the lineups are confirmed the game still shows a manager their own
+  // team's selection, so a lineup for only one side does not count.
+  const confirmed = Boolean(homeSubmitted && guestSubmitted);
+
   const sources = await Promise.all(
     SIDES.map(async (side) => {
       const teamId = teamIds[side];
       const { name } = info[side];
-      // A lineup that cannot be read is treated as not there: the next source is used.
-      const submitted = await loadLineup(type, id, teamId, memberKey).catch(() => null);
+      const submitted = side === 'home' ? homeSubmitted : guestSubmitted;
       const played = reportedLineup(reporter, side);
       if (reporter && (submitted ?? played)) {
         return { source: 'actual' as const, history: [(submitted ?? played) as Lineup], basis: [] };
       }
-      if (submitted) return { source: 'confirmed' as const, history: [submitted], basis: [] };
+      if (confirmed) return { source: 'confirmed' as const, history: [submitted as Lineup], basis: [] };
 
       const recent = await optional(
         `recent fixtures for ${name}`,
