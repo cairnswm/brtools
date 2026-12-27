@@ -1,100 +1,16 @@
 import { useState, FormEvent } from 'react';
 import Header from '../components/Header';
 import FixtureCard from '../components/FixtureCard';
-import { useBRTools } from '../hooks/useBRTools';
+import { useMatchData } from '../hooks/useMatchData';
+import { downloadMatchWorkbook } from '../utils/matchExport';
 import { accessElf } from '../components/accessElf';
-import { API_BASE_URL } from '../config/api';
+import type { FixtureType } from '../types/match';
 
 // ── Types ─────────────────────────────────────────────────────────────────
-
-type FixtureType = 'club' | 'u20' | 'national';
 
 interface FixtureTypeOption {
   value: FixtureType;
   label: string;
-}
-
-interface MatchSummaryTeam {
-  points: string;
-  tries: unknown;
-  conversions: unknown;
-  dropgoals: unknown;
-  penalties: unknown;
-  injuries: unknown;
-  subs: unknown;
-  intensity: string;
-}
-
-interface MatchSummary {
-  home: MatchSummaryTeam;
-  guest: MatchSummaryTeam;
-  attendance: {
-    standing: string;
-    uncovered: string;
-    covered: string;
-    members: string;
-    corporate: string;
-  };
-  weather?: {
-    id: string;
-    night: string;
-  };
-}
-
-interface ReporterTeam {
-  world_rank?: string | number;
-  national_rank?: string | number;
-  regional_rank?: string | number;
-  avg_csr?: string | number;
-  energy_level?: string | number;
-  weight?: string | number;
-  all_form?: string;
-  territory?: string | number;
-  possession?: string | number;
-  scrum?: string | number;
-  lineout?: string | number;
-  ruck?: string | number;
-  maul?: string | number;
-  attack?: string | number;
-  defense?: string | number;
-  kicking?: string | number;
-  handling?: string | number;
-  stamina?: string | number;
-}
-
-interface ReporterSummary {
-  home: ReporterTeam;
-  guest: ReporterTeam;
-}
-
-interface Fixture {
-  id: string | number;
-  season: string | number;
-  round: string | number;
-  competition: string;
-  friendlycompetitionshort?: string;
-  matchstart: string;
-  hometeamid: string | number;
-  guestteamid: string | number;
-  venue?: string;
-  matchSummary?: MatchSummary;
-  reporterSummary?: ReporterSummary;
-}
-
-interface FixtureApiResponse {
-  data?: {
-    status?: string;
-    message?: string;
-    fixtures?: Record<string, Fixture> | Fixture[];
-  };
-}
-
-interface MatchApiResponse {
-  data?: MatchSummary & { home?: MatchSummaryTeam };
-}
-
-interface ReporterApiResponse {
-  data?: ReporterSummary & { home?: ReporterTeam };
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────
@@ -105,79 +21,35 @@ const FIXTURE_TYPES: FixtureTypeOption[] = [
   { value: 'national', label: 'National Team' },
 ];
 
-const fixtureEndpoint = (type: FixtureType, matchId: string): string => {
-  if (type === 'national') return `${API_BASE_URL}/int/nat/fixture/${matchId}`;
-  if (type === 'u20') return `${API_BASE_URL}/int/u20/fixture/${matchId}`;
-  return `${API_BASE_URL}/fixture/${matchId}`;
-};
-
 // ── Component ─────────────────────────────────────────────────────────────
 
 function ExportPage() {
   const [matchId, setMatchId] = useState('');
   const [fixtureType, setFixtureType] = useState<FixtureType>('club');
-  const [fixture, setFixture] = useState<Fixture | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
-  const { memberKey } = useBRTools();
+  const { match, loading, error, setError, lookup } = useMatchData();
 
   accessElf.track('Export');
 
+  const id = matchId.trim();
+  const validId = /^\d+$/.test(id);
+
   const handleLookup = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const id = matchId.trim();
-    if (!id) return;
+    if (validId && !loading) await lookup(fixtureType, id);
+  };
 
-    setLoading(true);
-    setError(null);
-    setFixture(null);
-
+  // Uses the match on screen if it is the one entered, otherwise looks it up first.
+  const handleExport = async () => {
+    setExporting(true);
     try {
-      const headers = { accesskey: memberKey };
-
-      // Fetch fixture info, match summary and reporter summary in parallel
-      const [fixtureRes, matchRes, reporterRes] = await Promise.all([
-        fetch(fixtureEndpoint(fixtureType, id), { headers }),
-        fetch(`${API_BASE_URL}/fixture/${id}/match`, { headers }),
-        fetch(`${API_BASE_URL}/fixture/${id}/reporter`, { headers }),
-      ]);
-
-      const [fixtureData, matchData, reporterData]: [
-        FixtureApiResponse,
-        MatchApiResponse,
-        ReporterApiResponse,
-      ] = await Promise.all([
-        fixtureRes.json(),
-        matchRes.json(),
-        reporterRes.json(),
-      ]);
-
-      if (fixtureData.data?.status === 'Ok' && fixtureData.data?.fixtures) {
-        const fixtures = fixtureData.data.fixtures;
-        const found: Fixture | undefined = Array.isArray(fixtures)
-          ? fixtures[0]
-          : (fixtures as Record<string, Fixture>)[id] ??
-            Object.values(fixtures as Record<string, Fixture>)[0];
-
-        if (found) {
-          if (matchData.data?.home !== undefined) {
-            found.matchSummary = matchData.data as MatchSummary;
-          }
-          if (reporterData.data?.home !== undefined) {
-            found.reporterSummary = reporterData.data as ReporterSummary;
-          }
-          setFixture(found);
-        } else {
-          setError('Match not found. Please check the ID and type.');
-        }
-      } else {
-        setError(fixtureData.data?.message ?? 'Match not found. Please check the ID and type.');
-      }
+      const current = match && match.id === id && match.type === fixtureType ? match : await lookup(fixtureType, id);
+      if (current) downloadMatchWorkbook(current);
     } catch {
-      setError('Failed to fetch match data. Please try again.');
+      setError('Failed to create the Excel file.');
     } finally {
-      setLoading(false);
+      setExporting(false);
     }
   };
 
@@ -202,6 +74,7 @@ function ExportPage() {
                   type="text"
                   value={matchId}
                   onChange={(e) => setMatchId(e.target.value)}
+                  inputMode="numeric"
                   placeholder="Enter match ID…"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   required
@@ -231,13 +104,24 @@ function ExportPage() {
               {/* Submit */}
               <button
                 type="submit"
-                disabled={loading || !matchId.trim()}
+                disabled={loading || !validId}
                 className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold text-sm whitespace-nowrap"
               >
-                {loading ? 'Loading…' : 'Look up'}
+                {loading && !exporting ? 'Loading…' : 'Look up'}
+              </button>
+              <button
+                type="button"
+                onClick={handleExport}
+                disabled={loading || exporting || !validId}
+                className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold text-sm whitespace-nowrap"
+              >
+                {exporting ? 'Exporting…' : 'Export to Excel'}
               </button>
             </div>
           </form>
+          <p className="text-xs text-gray-500 mt-3">
+            Export to Excel downloads the whole match: details, summaries, statistics, lineups and player stats.
+          </p>
         </div>
 
         {/* Error */}
@@ -256,10 +140,15 @@ function ExportPage() {
         )}
 
         {/* Result */}
-        {fixture && !loading && (
+        {match && !loading && (
           <div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Match #{matchId}</h2>
-            <FixtureCard fixture={fixture} />
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">Match #{match.id}</h2>
+            {match.warnings.length > 0 && (
+              <div className="bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded-lg mb-4">
+                {match.warnings.join(' ')} The Excel file will be missing this information.
+              </div>
+            )}
+            <FixtureCard key={`${match.type}-${match.id}`} fixture={match.fixture} matchData={match} />
           </div>
         )}
       </div>

@@ -1,15 +1,25 @@
 import { useState } from 'react';
+import PropTypes from 'prop-types';
 import { useBRTools } from '../hooks/useBRTools';
 import * as XLSX from 'xlsx';
 import { API_BASE_URL } from '../config/api';
+import { statShare } from '../utils/matchData';
+import LineupsTab from './match/LineupsTab';
+import PlayerStatsTab from './match/PlayerStatsTab';
 
 /**
  * Self-contained fixture card.
  * teamId  – when provided, colours the header green/red based on win/loss
  *           and highlights the "home" team name in blue.
  *           When null (export / neutral view) the header is always blue.
+ * matchData – preloaded teams, statistics and players (export page). Adds the
+ *           Lineups and Player Stats tabs. Required for international fixtures,
+ *           whose team IDs are not club team IDs.
+ *
+ * @param {{ fixture: object, teamId?: string | number | null,
+ *           matchData?: import('../types/match').MatchData | null }} props
  */
-function FixtureCard({ fixture, teamId = null }) {
+function FixtureCard({ fixture, teamId = null, matchData = null }) {
   const [expanded, setExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState('matchstats');
   const [fixtureStats, setFixtureStats] = useState(null);
@@ -17,8 +27,9 @@ function FixtureCard({ fixture, teamId = null }) {
 
   const { memberKey, getTeamById } = useBRTools();
 
-  const homeTeam = getTeamById(fixture.hometeamid);
-  const guestTeam = getTeamById(fixture.guestteamid);
+  const homeTeam = matchData ? matchData.teams.home : getTeamById(fixture.hometeamid);
+  const guestTeam = matchData ? matchData.teams.guest : getTeamById(fixture.guestteamid);
+  const statistics = matchData ? matchData.statistics : fixtureStats;
 
   const played = !!(
     fixture.matchSummary &&
@@ -95,9 +106,10 @@ function FixtureCard({ fixture, teamId = null }) {
     const s = isHomeTeam ? fixture.reporterSummary?.home : fixture.reporterSummary?.guest;
     if (!s) return null;
     const half = (v) => (v ? Math.round(Number(v) / 2) : null);
+    const side = isHomeTeam ? 'home' : 'guest';
     return {
-      territory: half(s.territory),
-      possession: half(s.possession),
+      territory: matchData ? statShare(matchData.statistics, 'territory')?.[side] : half(s.territory),
+      possession: matchData ? statShare(matchData.statistics, 'possession')?.[side] : half(s.possession),
       scrum: half(s.scrum),
       lineout: half(s.lineout),
       ruck: half(s.ruck),
@@ -155,7 +167,7 @@ function FixtureCard({ fixture, teamId = null }) {
   const toggleExpand = () => {
     const next = !expanded;
     setExpanded(next);
-    if (next && played && !fixtureStats && !loadingStats) {
+    if (next && played && !matchData && !fixtureStats && !loadingStats) {
       fetchFixtureStatistics();
     }
   };
@@ -225,12 +237,12 @@ function FixtureCard({ fixture, teamId = null }) {
   };
 
   const exportStatisticsToExcel = () => {
-    if (!fixtureStats) {
+    if (!statistics) {
       alert('Statistics not available for this match');
       return;
     }
-    const hs = fixtureStats['home team stats'];
-    const gs = fixtureStats['guest team stats'];
+    const hs = statistics['home team stats'];
+    const gs = statistics['guest team stats'];
     const keys = [
       'tackles', 'metres gained', 'tries', 'conversions', 'missed conversions',
       'penalties', 'missed penalties', 'dropgoals', 'total points', 'linebreaks',
@@ -258,43 +270,52 @@ function FixtureCard({ fixture, teamId = null }) {
   const exportPlayerStatsToExcel = async () => {
     let statsData;
     try {
-      // Fetch player stats + both squads in parallel
-      const [statsRes, homePlayersRes, guestPlayersRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/fixture/${fixture.id}/stats?all=1`, {
-          headers: { accesskey: memberKey },
-        }),
-        fetch(`${API_BASE_URL}/team/${fixture.hometeamid}/players`, {
-          headers: { accesskey: memberKey },
-        }),
-        fetch(`${API_BASE_URL}/team/${fixture.guestteamid}/players`, {
-          headers: { accesskey: memberKey },
-        }),
-      ]);
-
-      const [statsJson, homePlayersJson, guestPlayersJson] = await Promise.all([
-        statsRes.json(),
-        homePlayersRes.json(),
-        guestPlayersRes.json(),
-      ]);
-
-      const fixtureStats = statsJson.data?.fixtures?.[fixture.id] ?? statsJson.data;
-      if (!fixtureStats) {
-        alert('Player statistics not available for this match.');
-        return;
-      }
-      statsData = fixtureStats;
-
-      // Build id → name lookup from both squads
       const nameMap = new Map();
-      const addPlayers = (data) => {
-        if (data?.data?.status === 'Ok' && data.data?.players) {
-          Object.values(data.data.players).forEach((p) => {
-            if (p.id && p.name) nameMap.set(String(p.id), p.name);
-          });
+      if (matchData) {
+        if (!matchData.statistics) {
+          alert('Player statistics not available for this match.');
+          return;
         }
-      };
-      addPlayers(homePlayersJson);
-      addPlayers(guestPlayersJson);
+        statsData = matchData.statistics;
+        Object.values(matchData.players).forEach((p) => nameMap.set(String(p.id), p.name));
+      } else {
+        // Fetch player stats + both squads in parallel
+        const [statsRes, homePlayersRes, guestPlayersRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/fixture/${fixture.id}/stats?all=1`, {
+            headers: { accesskey: memberKey },
+          }),
+          fetch(`${API_BASE_URL}/team/${fixture.hometeamid}/players`, {
+            headers: { accesskey: memberKey },
+          }),
+          fetch(`${API_BASE_URL}/team/${fixture.guestteamid}/players`, {
+            headers: { accesskey: memberKey },
+          }),
+        ]);
+
+        const [statsJson, homePlayersJson, guestPlayersJson] = await Promise.all([
+          statsRes.json(),
+          homePlayersRes.json(),
+          guestPlayersRes.json(),
+        ]);
+
+        const fixtureStats = statsJson.data?.fixtures?.[fixture.id] ?? statsJson.data;
+        if (!fixtureStats) {
+          alert('Player statistics not available for this match.');
+          return;
+        }
+        statsData = fixtureStats;
+
+        // Build id → name lookup from both squads
+        const addPlayers = (data) => {
+          if (data?.data?.status === 'Ok' && data.data?.players) {
+            Object.values(data.data.players).forEach((p) => {
+              if (p.id && p.name) nameMap.set(String(p.id), p.name);
+            });
+          }
+        };
+        addPlayers(homePlayersJson);
+        addPlayers(guestPlayersJson);
+      }
 
       // Separate home and guest player entries (preserve numeric order)
       const homePlayers = Object.entries(statsData)
@@ -436,8 +457,12 @@ function FixtureCard({ fixture, teamId = null }) {
       <div className="mt-4 pt-4 border-t border-gray-200">
         {/* Tabs */}
         <div className="border-b border-gray-200 mb-6">
-          <div className="flex justify-center space-x-8">
-            {['matchstats', 'statistics'].map((tab) => (
+          <div className="flex flex-wrap justify-center gap-x-8">
+            {[
+              ['matchstats', 'Match Stats'],
+              ['statistics', 'Statistics'],
+              ...(matchData ? [['lineups', 'Lineups'], ['playerstats', 'Player Stats']] : []),
+            ].map(([tab, label]) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -447,7 +472,7 @@ function FixtureCard({ fixture, teamId = null }) {
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                {tab === 'matchstats' ? 'Match Stats' : 'Statistics'}
+                {label}
               </button>
             ))}
           </div>
@@ -560,7 +585,7 @@ function FixtureCard({ fixture, teamId = null }) {
               <div className="flex justify-center gap-8 text-center">
                 <div>
                   <div className="text-xs text-gray-500 uppercase mb-1">Venue</div>
-                  <div className="text-sm font-medium">{fixture.venue || homeTeam?.name + ' Stadium' || 'N/A'}</div>
+                  <div className="text-sm font-medium">{fixture.venue || (matchData && homeTeam?.stadium) || homeTeam?.name + ' Stadium' || 'N/A'}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500 uppercase mb-1">Attendance</div>
@@ -578,12 +603,12 @@ function FixtureCard({ fixture, teamId = null }) {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto" />
                 <p className="text-gray-600 mt-4">Loading statistics…</p>
               </div>
-            ) : fixtureStats ? (
+            ) : statistics ? (
               <div className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   {[
-                    { label: homeTeam?.name || 'Home Team', stats: fixtureStats['home team stats'] },
-                    { label: guestTeam?.name || 'Away Team', stats: fixtureStats['guest team stats'] },
+                    { label: homeTeam?.name || 'Home Team', stats: statistics['home team stats'] },
+                    { label: guestTeam?.name || 'Away Team', stats: statistics['guest team stats'] },
                   ].map(({ label, stats: s }) => (
                     <div key={label} className="bg-gray-50 rounded-lg p-6">
                       <h3 className="text-lg font-bold text-gray-900 mb-4 text-center">{label}</h3>
@@ -618,18 +643,23 @@ function FixtureCard({ fixture, teamId = null }) {
           </div>
         )}
 
+        {activeTab === 'lineups' && matchData && <LineupsTab data={matchData} />}
+        {activeTab === 'playerstats' && matchData && <PlayerStatsTab data={matchData} />}
+
         {/* Export buttons */}
         <div className="mt-6 pt-4 border-t border-gray-200">
           <div className="flex justify-center gap-3 flex-wrap">
-            <button
-              onClick={activeTab === 'matchstats' ? exportMatchStatsToExcel : exportStatisticsToExcel}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              Export {activeTab === 'matchstats' ? 'Match Stats' : 'Statistics'}
-            </button>
+            {(activeTab === 'matchstats' || activeTab === 'statistics') && (
+              <button
+                onClick={activeTab === 'matchstats' ? exportMatchStatsToExcel : exportStatisticsToExcel}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Export {activeTab === 'matchstats' ? 'Match Stats' : 'Statistics'}
+              </button>
+            )}
             <button
               onClick={exportPlayerStatsToExcel}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold flex items-center gap-2"
@@ -692,7 +722,9 @@ function FixtureCard({ fixture, teamId = null }) {
       <div className={`${headerBg} text-white px-6 py-3 opacity-90`}>
         <div className="flex justify-between items-center">
           <span className="text-sm font-medium">
-            Season {fixture.season} • Round {fixture.round} • {competitionLabel}
+            {fixture.season && `Season ${fixture.season} • `}
+            {fixture.round && `Round ${fixture.round} • `}
+            {competitionLabel}
           </span>
           {resultLabel ? (
             <span className="text-sm font-bold uppercase">{resultLabel}</span>
@@ -792,5 +824,11 @@ function FixtureCard({ fixture, teamId = null }) {
     </div>
   );
 }
+
+FixtureCard.propTypes = {
+  fixture: PropTypes.object.isRequired,
+  teamId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  matchData: PropTypes.object,
+};
 
 export default FixtureCard;
