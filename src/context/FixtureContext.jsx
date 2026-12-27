@@ -2,6 +2,7 @@ import { createContext, useState, useEffect } from 'react';
 import { useBRTools } from '../hooks/useBRTools';
 import { useTeam } from '../hooks/useTeam';
 import { API_BASE_URL } from '../config/api';
+import { convertFixture } from '../api/convert';
 
 export const FixtureContext = createContext();
 
@@ -20,17 +21,17 @@ export const FixtureProvider = ({ children }) => {
       setError(null);
       try {
         const response = await fetch(
-          `${API_BASE_URL}/fixtures/${teamId}`,
+          `${API_BASE_URL}/team/${teamId}/fixtures`,
           {
             headers: {
-              'accesskey': memberKey
+              'x-access-key': memberKey
             }
           }
         );
         const data = await response.json();
         console.log("Fixtures Data", data);
         if (data.data?.status === 'Ok' && data.data?.fixtures) {
-          const sortedFixtures = [...data.data.fixtures].sort((a, b) => {
+          const sortedFixtures = data.data.fixtures.map(convertFixture).sort((a, b) => {
             const dateA = new Date(a.matchstart);
             const dateB = new Date(b.matchstart);
             return dateA - dateB;

@@ -1,24 +1,24 @@
-import { API_BASE_URL } from '../config/api';
-import { INTERNATIONAL_PATH, SIDES, fixtureUrl, getJson, lineupOf, loadTeams } from './matchData';
+import { apiErrorMessage, apiGet } from '../api/client';
+import { convertFixture, toReporterSummary, type RawReporterSummary } from '../api/convert';
+import { INTERNATIONAL_PATH, SIDES, fixtureIn, fixturePath, lineupOf, loadTeams } from './matchData';
 import type {
   Fixture,
-  FixtureApiResponse,
+  FixtureData,
   FixtureType,
-  PlayersApiResponse,
-  ReporterApiResponse,
+  PlayersData,
   ReporterSummary,
   Side,
   TeamInfo,
 } from '../types/match';
 import type {
   Lineup,
-  LineupApiResponse,
+  LineupData,
   Pick,
   PrematchData,
   PrematchPlayer,
   PrematchTeam,
   RawLineup,
-  TeamFixturesApiResponse,
+  TeamFixturesData,
 } from '../types/prematch';
 
 export const FIXTURES_USED = 5;
@@ -47,9 +47,9 @@ const loadLineup = async (
   teamId: string,
   memberKey: string,
 ): Promise<Lineup | null> => {
-  const json = await getJson<LineupApiResponse>(`${fixtureUrl(type, fixtureId)}/lineup/${teamId}`, memberKey);
-  if (!json.data) throw new Error('No response from the lineup service');
-  const raw = json.data.lineups?.[0];
+  const json = await apiGet<LineupData>(`${fixturePath(type, fixtureId)}/lineup/${teamId}`, memberKey);
+  if (json.error) throw new Error(apiErrorMessage(json));
+  const raw = json.data?.lineups?.[0];
   if (!raw) return null;
   const lineup = parseLineup(raw);
   return Object.keys(lineup.slots).length ? lineup : null;
@@ -147,12 +147,13 @@ const recentFixtures = async (
   memberKey: string,
 ): Promise<Fixture[]> => {
   const international = INTERNATIONAL_PATH[type];
-  const path = international ? `team/${international}/${teamId}` : `team/${teamId}`;
-  const json = await getJson<TeamFixturesApiResponse>(`${API_BASE_URL}/${path}/fixtures`, memberKey);
+  const path = international ? `/team/${international}/${teamId}` : `/team/${teamId}`;
+  const json = await apiGet<TeamFixturesData>(`${path}/fixtures`, memberKey);
   if (!json.data?.fixtures) throw new Error('No fixtures returned');
 
   const before = Math.min(Date.now(), new Date(target.matchstart).getTime());
-  return Object.values(json.data.fixtures as Record<string, Fixture>)
+  return json.data.fixtures
+    .map(convertFixture)
     .filter(
       (fixture) =>
         String(fixture.id) !== String(target.id) &&
@@ -171,7 +172,7 @@ const loadPlayers = async (ids: string[], memberKey: string): Promise<Record<str
   );
   const results = await Promise.all(
     (ids.length ? batches : []).map(async (batch) => {
-      const json = await getJson<PlayersApiResponse>(`${API_BASE_URL}/player/${batch.join(',')}`, memberKey);
+      const json = await apiGet<PlayersData>(`/player/${batch.join(',')}`, memberKey);
       if (!json.data?.players) throw new Error('No player details returned');
       return json.data.players as Record<string, PrematchPlayer>;
     }),
@@ -217,13 +218,10 @@ export const loadPrematch = async (
     }
   };
 
-  const json = await getJson<FixtureApiResponse>(fixtureUrl(type, id), memberKey);
-  const fixtures = json.data?.fixtures;
-  const fixture: Fixture | undefined = Array.isArray(fixtures)
-    ? fixtures[0]
-    : fixtures?.[id] ?? Object.values(fixtures ?? {})[0];
-  if (json.data?.status !== 'Ok' || !fixture) {
-    throw new Error(json.data?.message ?? json.message ?? 'Match not found. Please check the ID and type.');
+  const json = await apiGet<FixtureData>(fixturePath(type, id), memberKey);
+  const fixture = fixtureIn(json.data, id);
+  if (!fixture) {
+    throw new Error('Match not found. Please check the ID and type.');
   }
 
   const teamIds: Record<Side, string> = {
@@ -236,10 +234,10 @@ export const loadPrematch = async (
   };
   const [info, reporterJson] = await Promise.all([
     optional('team names', loadTeams(type, fixture, memberKey), unnamed),
-    optional('the match result', getJson<ReporterApiResponse>(`${fixtureUrl(type, id)}/reporter`, memberKey), {}),
+    optional('the match result', apiGet<RawReporterSummary>(`${fixturePath(type, id)}/reporter`, memberKey), {}),
   ]);
   // A reporter's summary only exists once the match has been played.
-  const reporter = reporterJson.data?.home ? reporterJson.data : undefined;
+  const reporter = toReporterSummary(reporterJson.data);
 
   const sources = await Promise.all(
     SIDES.map(async (side) => {

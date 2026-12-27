@@ -115,47 +115,27 @@ export interface MatchData {
   warnings: string[];
 }
 
-export interface FixtureApiResponse {
-  message?: string;
-  data?: {
-    status?: string;
-    message?: string;
-    fixtures?: Record<string, Fixture> | Fixture[];
-  } | null;
+export interface FixtureData {
+  status?: string;
+  fixtures?: Record<string, Fixture> | Fixture[];
 }
 
-export interface MatchApiResponse {
-  data?: MatchSummary | null;
+export interface StatisticsData {
+  status?: string;
+  fixtures?: Record<string, FixtureStatistics>;
 }
 
-export interface ReporterApiResponse {
-  data?: ReporterSummary | null;
+export interface PlayersData {
+  status?: string;
+  players?: Record<string, PlayerDetail>;
 }
 
-export interface StatisticsApiResponse {
-  data?: {
-    status?: string;
-    fixtures?: Record<string, FixtureStatistics>;
-  } | null;
+export interface ClubTeamsData {
+  status?: string;
+  teams?: Record<string, TeamInfo & { id: string }>;
 }
 
-export interface PlayersApiResponse {
-  data?: {
-    status?: string;
-    players?: Record<string, PlayerDetail>;
-  } | null;
-}
-
-export interface ClubTeamsApiResponse {
-  data?: {
-    status?: string;
-    teams?: Record<string, TeamInfo & { id: string }>;
-  } | null;
-}
-
-export interface InternationalTeamsApiResponse {
-  data?: {
-    status?: string;
-    items?: (TeamInfo & { international_id: number | string })[];
-  } | null;
+export interface InternationalTeamsData {
+  status?: string;
+  items?: (TeamInfo & { international_id: number | string })[];
 }

@@ -175,8 +175,8 @@ function FixtureCard({ fixture, teamId = null, matchData = null }) {
   const fetchFixtureStatistics = async () => {
     setLoadingStats(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/fixturestatistics/${fixture.id}`, {
-        headers: { accesskey: memberKey },
+      const response = await fetch(`${API_BASE_URL}/fixture/${fixture.id}/stats`, {
+        headers: { 'x-access-key': memberKey },
       });
       const data = await response.json();
       if (data.data?.status === 'Ok' && data.data?.fixtures?.[fixture.id]) {
@@ -282,13 +282,13 @@ function FixtureCard({ fixture, teamId = null, matchData = null }) {
         // Fetch player stats + both squads in parallel
         const [statsRes, homePlayersRes, guestPlayersRes] = await Promise.all([
           fetch(`${API_BASE_URL}/fixture/${fixture.id}/stats?all=1`, {
-            headers: { accesskey: memberKey },
+            headers: { 'x-access-key': memberKey },
           }),
           fetch(`${API_BASE_URL}/team/${fixture.hometeamid}/players`, {
-            headers: { accesskey: memberKey },
+            headers: { 'x-access-key': memberKey },
           }),
           fetch(`${API_BASE_URL}/team/${fixture.guestteamid}/players`, {
-            headers: { accesskey: memberKey },
+            headers: { 'x-access-key': memberKey },
           }),
         ]);
 

@@ -9,18 +9,14 @@ export type LineupSource = 'actual' | 'confirmed' | 'predicted' | 'none';
 /** `p1`–`p15`, `b1`–`b8`, `captain` and `kicker`. IDs arrive as numbers or strings. */
 export type RawLineup = Record<string, string | number | undefined>;
 
-export interface LineupApiResponse {
-  data?: {
-    status?: string;
-    lineups?: RawLineup[];
-  } | null;
+export interface LineupData {
+  status?: string;
+  lineups?: RawLineup[];
 }
 
-export interface TeamFixturesApiResponse {
-  data?: {
-    status?: string;
-    fixtures?: Record<string, Fixture> | Fixture[];
-  } | null;
+export interface TeamFixturesData {
+  status?: string;
+  fixtures?: Fixture[];
 }
 
 export interface Lineup {

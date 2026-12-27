@@ -1,23 +1,22 @@
-import { API_BASE_URL } from '../config/api';
+import { apiGet } from '../api/client';
+import { toMatchSummary, toReporterSummary, type RawMatchSummary, type RawReporterSummary } from '../api/convert';
 import type {
-  ClubTeamsApiResponse,
+  ClubTeamsData,
   EventList,
   Fixture,
-  FixtureApiResponse,
+  FixtureData,
   FixtureStatistics,
   FixtureType,
-  InternationalTeamsApiResponse,
-  MatchApiResponse,
+  InternationalTeamsData,
   MatchData,
   MatchEvent,
   PlayerDetail,
-  PlayersApiResponse,
-  ReporterApiResponse,
+  PlayersData,
   ReporterPlayer,
   ReporterSummary,
   Side,
   StatBlock,
-  StatisticsApiResponse,
+  StatisticsData,
   TeamInfo,
 } from '../types/match';
 
@@ -29,10 +28,10 @@ export const INTERNATIONAL_PATH: Record<FixtureType, 'nat' | 'u20' | null> = {
   u20: 'u20',
 };
 
-export const fixtureUrl = (type: FixtureType, id: string): string => {
+/** The API path of a fixture: /fixture/{id}, /fixture/nat/{id} or /fixture/u20/{id}. */
+export const fixturePath = (type: FixtureType, id: string): string => {
   const international = INTERNATIONAL_PATH[type];
-  const prefix = international ? `${API_BASE_URL}/int/${international}` : API_BASE_URL;
-  return `${prefix}/fixture/${encodeURIComponent(id)}`;
+  return `/fixture/${international ? `${international}/` : ''}${encodeURIComponent(id)}`;
 };
 
 // ── Helpers for the raw API shapes ────────────────────────────────────────
@@ -91,17 +90,12 @@ export const statShare = (
 
 // ── Loading ───────────────────────────────────────────────────────────────
 
-export const getJson = async <T>(url: string, memberKey: string): Promise<T> => {
-  const response = await fetch(url, { headers: { accesskey: memberKey } });
-  return (await response.json()) as T;
-};
-
 const loadStatistics = async (
   base: string,
   id: string,
   memberKey: string,
 ): Promise<FixtureStatistics | null> => {
-  const json = await getJson<StatisticsApiResponse>(`${base}/stats?all=1`, memberKey);
+  const json = await apiGet<StatisticsData>(`${base}/stats?all=1`, memberKey);
   return json.data?.fixtures?.[id] ?? null;
 };
 
@@ -110,7 +104,7 @@ const loadPlayers = async (
   memberKey: string,
 ): Promise<Record<string, PlayerDetail>> => {
   if (ids.length === 0) return {};
-  const json = await getJson<PlayersApiResponse>(`${API_BASE_URL}/player/${ids.join(',')}`, memberKey);
+  const json = await apiGet<PlayersData>(`/player/${ids.join(',')}`, memberKey);
   if (!json.data?.players) throw new Error('No player details returned');
   return json.data.players;
 };
@@ -128,11 +122,11 @@ export const loadTeams = async (
   let find: (id: string) => TeamInfo | undefined;
 
   if (international) {
-    const json = await getJson<InternationalTeamsApiResponse>(`${API_BASE_URL}/int/${international}`, memberKey);
+    const json = await apiGet<InternationalTeamsData>(`/team/${international}`, memberKey);
     const items = json.data?.items ?? [];
     find = (id) => items.find((team) => String(team.international_id) === id);
   } else {
-    const json = await getJson<ClubTeamsApiResponse>(`${API_BASE_URL}/teams/${ids.home},${ids.guest}`, memberKey);
+    const json = await apiGet<ClubTeamsData>(`/team/${ids.home},${ids.guest}`, memberKey);
     const teams = Object.values(json.data?.teams ?? {});
     find = (id) => teams.find((team) => String(team.id) === id);
   }
@@ -141,6 +135,12 @@ export const loadTeams = async (
   const guest = find(ids.guest);
   if (!home || !guest) throw new Error('Team not found');
   return { home, guest };
+};
+
+export const fixtureIn = (data: FixtureData | null | undefined, id: string): Fixture | undefined => {
+  if (data?.status !== 'Ok') return undefined;
+  const fixtures = data.fixtures;
+  return Array.isArray(fixtures) ? fixtures[0] : fixtures?.[id] ?? Object.values(fixtures ?? {})[0];
 };
 
 /** Every player mentioned by the lineups or the match summary. */
@@ -170,7 +170,7 @@ export const loadMatchData = async (
   id: string,
   memberKey: string,
 ): Promise<MatchData> => {
-  const base = fixtureUrl(type, id);
+  const base = fixturePath(type, id);
   const warnings: string[] = [];
   const optional = async <T>(label: string, load: Promise<T>, fallback: T): Promise<T> => {
     try {
@@ -182,25 +182,21 @@ export const loadMatchData = async (
   };
 
   const [fixtureJson, matchJson, reporterJson] = await Promise.all([
-    getJson<FixtureApiResponse>(base, memberKey),
-    optional('the match summary', getJson<MatchApiResponse>(`${base}/match`, memberKey), {}),
-    optional("the reporter's summary", getJson<ReporterApiResponse>(`${base}/reporter`, memberKey), {}),
+    apiGet<FixtureData>(base, memberKey),
+    optional('the match summary', apiGet<RawMatchSummary>(`${base}/match`, memberKey), {}),
+    optional("the reporter's summary", apiGet<RawReporterSummary>(`${base}/reporter`, memberKey), {}),
   ]);
 
-  const fixtures = fixtureJson.data?.fixtures;
-  const found: Fixture | undefined = Array.isArray(fixtures)
-    ? fixtures[0]
-    : fixtures?.[id] ?? Object.values(fixtures ?? {})[0];
-  if (fixtureJson.data?.status !== 'Ok' || !found) {
-    throw new Error(
-      fixtureJson.data?.message ?? fixtureJson.message ?? 'Match not found. Please check the ID and type.',
-    );
+  const found = fixtureIn(fixtureJson.data, id);
+  if (!found) {
+    throw new Error('Match not found. Please check the ID and type.');
   }
 
+  const reporterSummary = toReporterSummary(reporterJson.data);
   const fixture: Fixture = {
     ...found,
-    matchSummary: matchJson.data?.home ? matchJson.data : undefined,
-    reporterSummary: reporterJson.data?.home ? reporterJson.data : undefined,
+    matchSummary: toMatchSummary(matchJson.data, reporterSummary),
+    reporterSummary,
   };
 
   const unnamed: Record<Side, TeamInfo> = {

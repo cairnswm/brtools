@@ -2,7 +2,6 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { BRToolsProvider } from './context/BRToolsContext';
 import { TeamProvider } from './context/TeamContext';
 import { FixtureProvider } from './context/FixtureContext';
-import { ImportProvider } from './context/ImportContext';
 import { ScoutingProvider } from './scouting/context/ScoutingContext';
 import { InternationalsProvider } from './internationals/context/InternationalsContext';
 import LandingPage from './pages/LandingPage';
@@ -10,7 +9,8 @@ import HomePage from './pages/HomePage';
 import StadiumCalculator from './pages/team/StadiumCalculator';
 import TeamDetails from './pages/team/TeamDetails';
 import SettingsPage from './pages/SettingsPage';
-import ImportPage from './pages/admin/ImportPage';
+import UsagePage from './pages/UsagePage';
+import UsageTracker from './components/UsageTracker';
 import ScoutingPage from './pages/scouting/ScoutingPage';
 import InternationalsPage from './internationals/pages/InternationalsPage';
 import IntTeamDetailPage from './internationals/pages/IntTeamDetailPage';
@@ -33,6 +33,7 @@ const App = () => {
     <BRToolsProvider>
       <Router basename="/brtools">
         {console.log('[Debug] App.jsx: Router initialized')}
+        <UsageTracker />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/home" element={<HomePage />} />
@@ -72,14 +73,7 @@ const App = () => {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/export" element={<ExportPage />} />
           <Route path="/prematch" element={<PrematchPage />} />
-          <Route
-            path="/import"
-            element={
-              <ImportProvider>
-                <ImportPage />
-              </ImportProvider>
-            }
-          />
+          <Route path="/usage" element={<UsagePage />} />
           <Route
             path="/team/:teamId/*"
             element={

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import PropTypes from 'prop-types';
 import { debounce } from '../utils/debounce';
 import { API_BASE_URL } from '../config/api';
+import { memberIdOf } from '../api/client';
 
 export const BRToolsContext = createContext();
 
@@ -24,8 +25,8 @@ export function BRToolsProvider({ children }) {
 
   const fetchTeams = useCallback(async (teamIds) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/teams/${teamIds.join(',')}`, {
-        headers: { 'accesskey': memberKey }
+      const response = await fetch(`${API_BASE_URL}/team/${teamIds.join(',')}`, {
+        headers: { 'x-access-key': memberKey }
       });
       const data = await response.json();
       
@@ -42,7 +43,7 @@ export function BRToolsProvider({ children }) {
   }, [memberKey]);
 
   const addTeamsToCache = useCallback((teamIds) => {
-    const uncachedTeamIds = teamIds.filter(id => !cachedTeams[id]);
+    const uncachedTeamIds = teamIds.filter(id => id && !cachedTeams[id]);
     if (uncachedTeamIds.length > 0) {
       fetchTeams(uncachedTeamIds);
     }
@@ -56,9 +57,9 @@ export function BRToolsProvider({ children }) {
       setError(null);
 
       // Fetch member data
-      fetch(`${API_BASE_URL}/mydata`, {
+      fetch(`${API_BASE_URL}/member/${memberIdOf(memberKey)}`, {
         headers: {
-          'accesskey': memberKey
+          'x-access-key': memberKey
         }
       })
         .then(response => response.json())
@@ -75,9 +76,9 @@ export function BRToolsProvider({ children }) {
         });
 
       // Fetch teams data
-      fetch(`${API_BASE_URL}/mydata/teams`, {
+      fetch(`${API_BASE_URL}/member/${memberIdOf(memberKey)}/teams`, {
         headers: {
-          'accesskey': memberKey
+          'x-access-key': memberKey
         }
       })
         .then(response => response.json())

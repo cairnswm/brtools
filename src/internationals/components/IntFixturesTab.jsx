@@ -34,8 +34,8 @@ function IntFixturesTab() {
     setLoadingStats(prev => ({ ...prev, [fixtureId]: true }));
 
     try {
-      const response = await fetch(`${API_BASE_URL}/fixturestatistics/${fixtureId}`, {
-        headers: { 'accesskey': memberKey }
+      const response = await fetch(`${API_BASE_URL}/fixture/${activeInternationalType}/${fixtureId}/stats`, {
+        headers: { 'x-access-key': memberKey }
       });
       const data = await response.json();
 

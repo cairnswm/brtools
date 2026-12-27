@@ -1,33 +1,12 @@
 import { Link } from 'react-router-dom';
-import { useBRTools } from '../hooks/useBRTools';
 
 function Header() {
-  const { memberKey } = useBRTools();
-
-  const getMemberId = () => {
-    if (!memberKey) return null;
-    const match = memberKey.match(/m=(\d+)/);
-    return match ? match[1] : null;
-  };
-
-  const memberId = getMemberId();
-  const showImport = memberId === '25233' || memberId === '68952';
-
   return (
     <nav className="bg-white shadow-md">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <Link to="/home" className="text-xl font-bold text-gray-900">BRTools</Link>
           <div className="flex items-center gap-4">
-            {showImport && (
-              <Link
-                to="/import"
-                className="px-4 py-2 text-gray-700 hover:text-gray-900 font-medium"
-                title="Import"
-              >
-                Import
-              </Link>
-            )}
             <Link
               to="/settings"
               className="p-2 text-gray-600 hover:text-gray-900"

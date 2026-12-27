@@ -95,7 +95,7 @@ export function TeamProvider({ children }) {
 
       fetch(`${API_BASE_URL}/team/${teamId}/players`, {
         headers: {
-          'accesskey': memberKey
+          'x-access-key': memberKey
         }
       })
         .then(response => response.json())
@@ -107,7 +107,7 @@ export function TeamProvider({ children }) {
 
             fetch(`${API_BASE_URL}/team/${teamId}/youth`, {
               headers: {
-                'accesskey': memberKey
+                'x-access-key': memberKey
               }
             })
               .then(response => response.json())
@@ -127,9 +127,9 @@ export function TeamProvider({ children }) {
 
             const team = cachedTeams[teamId];
 
-            fetch(`${API_BASE_URL}/trainingreport/${teamId}`, {
+            fetch(`${API_BASE_URL}/team/${teamId}/trainingreport`, {
               headers: {
-                'accesskey': memberKey
+                'x-access-key': memberKey
               }
             })
               .then(response => response.json())
@@ -148,7 +148,7 @@ export function TeamProvider({ children }) {
 
             fetch(`${API_BASE_URL}/team/${teamId}/staff`, {
               headers: {
-                'accesskey': memberKey
+                'x-access-key': memberKey
               }
             })
               .then(response => response.json())
@@ -167,7 +167,7 @@ export function TeamProvider({ children }) {
 
             fetch(`${API_BASE_URL}/team/${teamId}/facilities`, {
               headers: {
-                'accesskey': memberKey
+                'x-access-key': memberKey
               }
             })
               .then(response => response.json())
@@ -187,7 +187,7 @@ export function TeamProvider({ children }) {
             if (team?.leagueid) {
               return fetch(`${API_BASE_URL}/league/${team.leagueid}/standings`, {
                 headers: {
-                  'accesskey': memberKey
+                  'x-access-key': memberKey
                 }
               });
             }

@@ -33,7 +33,7 @@ const PlayerDetailPage = () => {
     setLoadingStats(true);
     try {
       const response = await fetch(`${API_BASE_URL}/player/${playerId}/stats`, {
-        headers: { 'accesskey': memberKey }
+        headers: { 'x-access-key': memberKey }
       });
       const data = await response.json();
 
@@ -53,7 +53,7 @@ const PlayerDetailPage = () => {
     setLoadingHistory(true);
     try {
       const response = await fetch(`${API_BASE_URL}/player/${playerId}/history`, {
-        headers: { 'accesskey': memberKey }
+        headers: { 'x-access-key': memberKey }
       });
       const data = await response.json();
 

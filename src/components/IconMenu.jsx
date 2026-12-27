@@ -5,6 +5,9 @@ import ScoutingIcon from './ScoutingIcon';
 import InternationalsIcon from './InternationalsIcon';
 import ExportIcon from './ExportIcon';
 import PrematchIcon from './PrematchIcon';
+import UsageIcon from './UsageIcon';
+import { useBRTools } from '../hooks/useBRTools';
+import { useIsAdmin } from '../hooks/useIsAdmin';
 
 function IconMenu() {
   const [showStadiumTooltip, setShowStadiumTooltip] = useState(false);
@@ -12,6 +15,9 @@ function IconMenu() {
   const [showInternationalsTooltip, setShowInternationalsTooltip] = useState(false);
   const [showExportTooltip, setShowExportTooltip] = useState(false);
   const [showPrematchTooltip, setShowPrematchTooltip] = useState(false);
+  const [showUsageTooltip, setShowUsageTooltip] = useState(false);
+  const { memberKey } = useBRTools();
+  const isAdmin = useIsAdmin(memberKey);
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4 mb-6">
@@ -115,6 +121,28 @@ function IconMenu() {
             </div>
           )}
         </div>
+
+        {isAdmin && (
+          <div className="relative">
+            <Link
+              to="/usage"
+              className="block p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              onMouseEnter={() => setShowUsageTooltip(true)}
+              onMouseLeave={() => setShowUsageTooltip(false)}
+            >
+              <UsageIcon
+                width={32}
+                height={32}
+                className="text-gray-600 hover:text-gray-900"
+              />
+            </Link>
+            {showUsageTooltip && (
+              <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-lg z-10 whitespace-nowrap">
+                Page Usage
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { createContext, useState, useEffect } from 'react';
 import { useBRTools } from '../../hooks/useBRTools';
 import PropTypes from 'prop-types';
 import { API_BASE_URL } from '../../config/api';
+import { convertFixture } from '../../api/convert';
 import * as XLSX from 'xlsx';
 
 export const InternationalsContext = createContext();
@@ -51,14 +52,14 @@ export function InternationalsProvider({ children }) {
 
     try {
       const [natResponse, u20Response] = await Promise.all([
-        fetch(`${API_BASE_URL}/int/nat`, {
+        fetch(`${API_BASE_URL}/team/nat`, {
           headers: {
-            'accesskey': memberKey
+            'x-access-key': memberKey
           }
         }),
-        fetch(`${API_BASE_URL}/int/u20`, {
+        fetch(`${API_BASE_URL}/team/u20`, {
           headers: {
-            'accesskey': memberKey
+            'x-access-key': memberKey
           }
         })
       ]);
@@ -90,7 +91,7 @@ export function InternationalsProvider({ children }) {
       const response = await fetch(`${API_BASE_URL}/team/${type}/${teamId}/players`, {
         headers: {
           'Accept': 'application/json',
-          'accesskey': memberKey
+          'x-access-key': memberKey
         }
       });
 
@@ -111,28 +112,16 @@ export function InternationalsProvider({ children }) {
   const fetchInternationalFixtures = async (type, teamId) => {
     setLoadingFixtures(true);
     try {
-      const [lastResponse, futureResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/team/${type}/${teamId}/fixtures?last=10`, {
-          headers: {
-            'Accept': 'application/json',
-            'accesskey': memberKey
-          }
-        }),
-        fetch(`${API_BASE_URL}/team/${type}/${teamId}/fixtures?future=10`, {
-          headers: {
-            'Accept': 'application/json',
-            'accesskey': memberKey
-          }
-        })
-      ]);
+      const response = await fetch(`${API_BASE_URL}/team/${type}/${teamId}/fixtures`, {
+        headers: {
+          'Accept': 'application/json',
+          'x-access-key': memberKey
+        }
+      });
+      const data = await response.json();
+      // The last 10 and every future fixture
+      const allFixtures = data.data?.status === 'Ok' && data.data.fixtures ? data.data.fixtures.map(convertFixture) : [];
 
-      const lastData = await lastResponse.json();
-      const futureData = await futureResponse.json();
-
-      const lastFixtures = lastData.data?.status === 'Ok' && lastData.data.fixtures ? Object.values(lastData.data.fixtures) : [];
-      const futureFixtures = futureData.data?.status === 'Ok' && futureData.data.fixtures ? Object.values(futureData.data.fixtures) : [];
-
-      const allFixtures = [...lastFixtures, ...futureFixtures];
       setInternationalFixtures(allFixtures);
     } catch (err) {
       console.error('Error fetching international fixtures:', err);

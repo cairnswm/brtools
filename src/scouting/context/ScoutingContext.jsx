@@ -1,5 +1,5 @@
 import { createContext, useState } from 'react';
-import { SCOUTING_API_BASE_URL } from '../../config/api';
+import { API_BASE_URL } from '../../config/api';
 
 export const ScoutingContext = createContext();
 
@@ -69,7 +69,7 @@ export const ScoutingProvider = ({ children }) => {
       params.append('sortdir', filters.sortDir);
     }
 
-    return `${SCOUTING_API_BASE_URL}/scouting/${endpoint}?${params.toString()}`;
+    return `${API_BASE_URL}/scouting/${endpoint}?${params.toString()}`;
   };
 
   const fetchSearchResults = async (start = 0) => {
