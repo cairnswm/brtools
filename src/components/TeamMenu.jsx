@@ -10,6 +10,8 @@ const TeamMenu = () => {
   const isYouth = currentPath.includes('/youth');
   const isTraining = currentPath.includes('/training');
   const isPlayers = currentPath.includes('/player') && !currentPath.includes('/players');
+  const isFinances = currentPath.includes('/finances');
+  const isScout = currentPath.includes('/scout');
 
   const { teamId } = useTeam();
 
@@ -54,6 +56,18 @@ const TeamMenu = () => {
             className={`py-3 border-b-2 ${isFixtures ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
           >
             Fixtures
+          </Link>
+          <Link
+            to={`/team/${teamId}/finances`}
+            className={`py-3 border-b-2 ${isFinances ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+          >
+            Finances
+          </Link>
+          <Link
+            to={`/team/${teamId}/scout`}
+            className={`py-3 border-b-2 ${isScout ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+          >
+            Scout Report
           </Link>
         </div>
       </div>

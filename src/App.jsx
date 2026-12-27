@@ -17,6 +17,13 @@ import IntTeamDetailPage from './internationals/pages/IntTeamDetailPage';
 import IntPlayerDetailPage from './internationals/pages/IntPlayerDetailPage';
 import ExportPage from './pages/ExportPage';
 import PrematchPage from './pages/PrematchPage';
+import PlayerLookupPage from './pages/scouting/PlayerLookupPage';
+import FriendlyResultsPage from './pages/friendly/FriendlyResultsPage';
+import CreateFixturesPage from './pages/friendly/CreateFixturesPage';
+import NationalRankPage from './pages/national/NationalRankPage';
+import NationalResultsPage from './pages/national/NationalResultsPage';
+import IntStandingsPage from './internationals/pages/IntStandingsPage';
+import TopFifteenPage from './internationals/pages/TopFifteenPage';
 import { useEffect } from 'react';
 import { accessElf } from './components/accessElf';
 
@@ -54,6 +61,9 @@ const App = () => {
               </InternationalsProvider>
             }
           />
+          <Route path="/internationals/standings" element={<IntStandingsPage key="standings" />} />
+          <Route path="/internationals/world-cup" element={<IntStandingsPage key="world-cup" worldCup />} />
+          <Route path="/internationals/top-xv" element={<TopFifteenPage />} />
           <Route
             path="/internationals/:type/:teamId"
             element={
@@ -70,6 +80,11 @@ const App = () => {
               </InternationalsProvider>
             }
           />
+          <Route path="/scouting/lookup" element={<PlayerLookupPage />} />
+          <Route path="/friendly-comps/results" element={<FriendlyResultsPage />} />
+          <Route path="/friendly-comps/create" element={<CreateFixturesPage />} />
+          <Route path="/national/rankings" element={<NationalRankPage />} />
+          <Route path="/national/results" element={<NationalResultsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/export" element={<ExportPage />} />
           <Route path="/prematch" element={<PrematchPage />} />

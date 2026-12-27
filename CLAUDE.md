@@ -26,6 +26,9 @@ State is held in React Context providers, each paired with a hook (`context/XCon
 - Feature areas each have their own provider mounted in the route: `ScoutingProvider` (`src/scouting/`), `InternationalsProvider` (`src/internationals/`, with its own components/hooks/pages). The internationals and scouting folders are self-contained feature modules; other pages live in `src/pages/`, shared UI in `src/components/`.
 - API paths are `/{thing}/{id}/{detail}`, with `/{thing}/nat/{id}` and `/{thing}/u20/{id}` for internationals (`fixture`, `team`, `player`).
 - API responses are `{ data }` or `{ error }`; `data` is Blackout Rugby's JSON, so `data.data.status === 'Ok'`. Match and reporter summaries are converted to the app's shapes by `api/convert.ts`; `api/client.ts` has the fetch helpers.
+- The newer tools (finances, scout report, team extract, player lookup, friendly comps, national and international tables) build `Sheet` objects (`utils/sheets.ts`) in `utils/*.ts`; `components/tools/SheetTables.tsx` shows them and exports the same data to Excel. Form controls and `ToolPage` are in `components/tools/`, shared loaders in `api/tools.ts`, request state in `hooks/useTask.ts`.
+- The home page tool menu is the `TOOLS` list in `components/IconMenu.jsx`; an entry with `items` is a sub menu.
+- Blackout Rugby hides skills (zeros) on other managers' teams.
 - `components/UsageTracker.tsx` records every page change with the API; admins see the totals at `/usage`.
 - `components/accessElf.js` is a usage-tracking client (called from `App.jsx`); not related to game data.
 - The code has pervasive `[Debug]` `console.log` calls in `App.jsx`/`main.jsx`.

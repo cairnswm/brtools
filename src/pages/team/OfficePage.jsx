@@ -3,6 +3,7 @@ import { useTeam } from "../../hooks/useTeam";
 import { useBRTools } from "../../hooks/useBRTools";
 import { accessElf } from "../../components/accessElf";
 import { Link } from "react-router-dom";
+import TeamExtract from "../../components/tools/TeamExtract";
 
 const OfficePage = () => {
   const { teamId, players, trainingReport, standings, staff, facilities } = useTeam();
@@ -569,6 +570,7 @@ const OfficePage = () => {
         </div>
       </div>
 
+      <TeamExtract teamId={teamId ? String(teamId) : ""} />
     </div>
   );
 };

@@ -1,4 +1,6 @@
 import Header from '../../components/Header';
+import { SectionLinks } from '../../components/tools/ToolPage';
+import { SCOUTING_LINKS } from './links';
 import { accessElf } from '../../components/accessElf';
 import { useScouting } from '../../scouting/hooks/useScouting';
 import * as XLSX from 'xlsx';
@@ -79,6 +81,8 @@ function ScoutingPage() {
             </button>
           )}
         </div>
+
+        <SectionLinks links={SCOUTING_LINKS} />
 
         {!isFormCollapsed && (
           <div className="bg-white rounded-lg shadow-md p-6">

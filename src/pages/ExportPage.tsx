@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import Header from '../components/Header';
 import FixtureCard from '../components/FixtureCard';
+import TimelineTab from '../components/match/TimelineTab';
 import { useMatchData } from '../hooks/useMatchData';
 import { downloadMatchWorkbook } from '../utils/matchExport';
 import { accessElf } from '../components/accessElf';
@@ -27,6 +28,7 @@ function ExportPage() {
   const [matchId, setMatchId] = useState('');
   const [fixtureType, setFixtureType] = useState<FixtureType>('club');
   const [exporting, setExporting] = useState(false);
+  const [view, setView] = useState<'match' | 'timeline'>('match');
 
   const { match, loading, error, setError, lookup } = useMatchData();
 
@@ -148,7 +150,23 @@ function ExportPage() {
                 {match.warnings.join(' ')} The Excel file will be missing this information.
               </div>
             )}
-            <FixtureCard key={`${match.type}-${match.id}`} fixture={match.fixture} matchData={match} />
+            <div className="flex gap-2 mb-4">
+              {(['match', 'timeline'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setView(tab)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium capitalize ${view === tab ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+            {view === 'match' ? (
+              <FixtureCard key={`${match.type}-${match.id}`} fixture={match.fixture} matchData={match} />
+            ) : (
+              <TimelineTab key={`${match.type}-${match.id}`} match={match} />
+            )}
           </div>
         )}
       </div>

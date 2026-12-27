@@ -1,4 +1,6 @@
 import Header from '../../components/Header';
+import { SectionLinks } from '../../components/tools/ToolPage';
+import { INTERNATIONAL_LINKS } from './links';
 import { accessElf } from '../../components/accessElf';
 import { useInternationalsHook } from '../hooks/useInternationalsHook';
 import { useBRTools } from '../../hooks/useBRTools';
@@ -76,6 +78,8 @@ function InternationalsPage() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">International Teams</h1>
         </div>
+
+        <SectionLinks links={INTERNATIONAL_LINKS} />
 
         <div className="bg-white rounded-lg shadow-md overflow-hidden">
           <div className="border-b border-gray-200 flex justify-between items-center">

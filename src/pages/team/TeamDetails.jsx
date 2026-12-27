@@ -10,6 +10,8 @@ import TeamFixturesPage from "./TeamFixturesPage";
 import YouthPage from "./YouthPage";
 import TrainingPage from "./TrainingPage";
 import OfficePage from "./OfficePage";
+import FinancesPage from "./FinancesPage";
+import ScoutPage from "./ScoutPage";
 import { accessElf } from "../../components/accessElf";
 
 const TeamDetails = () => {
@@ -40,6 +42,8 @@ const TeamDetails = () => {
           <Route path="youth" element={<YouthPage />} />
           <Route path="training" element={<TrainingPage />} />
           <Route path="player/:playerId" element={<PlayerDetailPage />} />
+          <Route path="finances" element={<FinancesPage />} />
+          <Route path="scout" element={<ScoutPage />} />
           <Route path="/" element={<OfficePage />} />
         </Routes>
       </div>
