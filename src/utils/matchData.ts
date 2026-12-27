@@ -23,7 +23,7 @@ import type {
 
 export const SIDES: Side[] = ['home', 'guest'];
 
-const INTERNATIONAL_PATH: Record<FixtureType, 'nat' | 'u20' | null> = {
+export const INTERNATIONAL_PATH: Record<FixtureType, 'nat' | 'u20' | null> = {
   club: null,
   national: 'nat',
   u20: 'u20',
@@ -91,7 +91,7 @@ export const statShare = (
 
 // ── Loading ───────────────────────────────────────────────────────────────
 
-const getJson = async <T>(url: string, memberKey: string): Promise<T> => {
+export const getJson = async <T>(url: string, memberKey: string): Promise<T> => {
   const response = await fetch(url, { headers: { accesskey: memberKey } });
   return (await response.json()) as T;
 };
@@ -115,7 +115,7 @@ const loadPlayers = async (
   return json.data.players;
 };
 
-const loadTeams = async (
+export const loadTeams = async (
   type: FixtureType,
   fixture: Fixture,
   memberKey: string,

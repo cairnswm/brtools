@@ -16,6 +16,7 @@ import InternationalsPage from './internationals/pages/InternationalsPage';
 import IntTeamDetailPage from './internationals/pages/IntTeamDetailPage';
 import IntPlayerDetailPage from './internationals/pages/IntPlayerDetailPage';
 import ExportPage from './pages/ExportPage';
+import PrematchPage from './pages/PrematchPage';
 import { useEffect } from 'react';
 import { accessElf } from './components/accessElf';
 
@@ -70,6 +71,7 @@ const App = () => {
           />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/export" element={<ExportPage />} />
+          <Route path="/prematch" element={<PrematchPage />} />
           <Route
             path="/import"
             element={
