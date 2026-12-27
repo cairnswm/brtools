@@ -29,6 +29,6 @@ State is held in React Context providers, each paired with a hook (`context/XCon
 - The newer tools (finances, scout report, team extract, player lookup, friendly comps, national and international tables) build `Sheet` objects (`utils/sheets.ts`) in `utils/*.ts`; `components/tools/SheetTables.tsx` shows them and exports the same data to Excel. Form controls and `ToolPage` are in `components/tools/`, shared loaders in `api/tools.ts`, request state in `hooks/useTask.ts`.
 - The home page tool menu is the `TOOLS` list in `components/IconMenu.jsx`; an entry with `items` is a sub menu.
 - Blackout Rugby hides skills (zeros) on other managers' teams.
-- `components/UsageTracker.tsx` records every page change with the API; admins see the totals at `/usage`.
+- `components/UsageTracker.tsx` records every page change with the API; admins see the totals at `/usage`. Add every new route to `utils/pages.ts`, which `/usage` uses to list unvisited pages.
 - `components/accessElf.js` is a usage-tracking client (called from `App.jsx`); not related to game data.
 - The code has pervasive `[Debug]` `console.log` calls in `App.jsx`/`main.jsx`.

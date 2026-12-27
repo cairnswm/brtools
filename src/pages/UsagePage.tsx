@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import { useBRTools } from '../hooks/useBRTools';
+import { unusedPages } from '../utils/pages';
 import { loadUsage, type MemberPageTotal, type MemberTotal, type PageTotal } from '../utils/usage';
 
 const PERIODS = [7, 30, 90];
@@ -15,15 +16,16 @@ const day = (value: string): string => new Date(value).toLocaleDateString();
 interface TableProps {
   title: string;
   headings: string[];
+  empty?: string;
   rows: { key: string | number; cells: (string | number)[]; onClick?: () => void; selected?: boolean }[];
 }
 
-function Table({ title, headings, rows }: TableProps) {
+function Table({ title, headings, rows, empty = 'No visits in this period.' }: TableProps) {
   return (
     <div className="bg-white rounded-lg shadow-md p-4 overflow-x-auto">
       <h2 className="text-xl font-semibold text-gray-800 mb-3">{title}</h2>
       {rows.length === 0 ? (
-        <p className="text-gray-600">No visits in this period.</p>
+        <p className="text-gray-600">{empty}</p>
       ) : (
         <table className="min-w-full text-sm">
           <thead>
@@ -55,7 +57,7 @@ function Table({ title, headings, rows }: TableProps) {
 function UsagePage() {
   const { memberKey } = useBRTools() as { memberKey: string };
   const [days, setDays] = useState(30);
-  const [pages, setPages] = useState<PageTotal[]>([]);
+  const [pages, setPages] = useState<PageTotal[] | null>(null);
   const [members, setMembers] = useState<MemberTotal[]>([]);
   const [selected, setSelected] = useState<MemberTotal | null>(null);
   const [memberPages, setMemberPages] = useState<MemberPageTotal[]>([]);
@@ -124,8 +126,16 @@ function UsagePage() {
             <Table
               title="By page"
               headings={['Page', 'Visits', 'Members', 'Last visit']}
-              rows={pages.map((p) => ({ key: p.page, cells: [p.page, p.visits, p.members, day(p.last_visit)] }))}
+              rows={(pages ?? []).map((p) => ({ key: p.page, cells: [p.page, p.visits, p.members, day(p.last_visit)] }))}
             />
+            {pages && (
+              <Table
+                title="Not used in this period"
+                headings={['Page', 'Visits']}
+                empty="Every page was visited."
+                rows={unusedPages(pages.map((p) => p.page)).map((page) => ({ key: page, cells: [page, 0] }))}
+              />
+            )}
             <Table
               title="By member"
               headings={['Member', 'Visits', 'Pages', 'Last visit']}
