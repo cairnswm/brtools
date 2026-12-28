@@ -26,8 +26,18 @@ import IntStandingsPage from './internationals/pages/IntStandingsPage';
 import TopFifteenPage from './internationals/pages/TopFifteenPage';
 import { useEffect } from 'react';
 import { accessElf } from './components/accessElf';
+import RequireAccessKey from './components/RequireAccessKey';
 
 accessElf.setApiKey("b415c3e1-b415c3ee-4207-bad2-24ca2f5f4673");
+
+const friendly = (page) => (
+  <RequireAccessKey
+    title="Friendly Comps"
+    reason="Friendly Comps reads results and creates fixtures in Blackout Rugby as you, so it needs your access key."
+  >
+    {page}
+  </RequireAccessKey>
+);
 
 const App = () => {
   useEffect(() => {
@@ -81,8 +91,8 @@ const App = () => {
             }
           />
           <Route path="/scouting/lookup" element={<PlayerLookupPage />} />
-          <Route path="/friendly-comps/results" element={<FriendlyResultsPage />} />
-          <Route path="/friendly-comps/create" element={<CreateFixturesPage />} />
+          <Route path="/friendly-comps/results" element={friendly(<FriendlyResultsPage />)} />
+          <Route path="/friendly-comps/create" element={friendly(<CreateFixturesPage />)} />
           <Route path="/national/rankings" element={<NationalRankPage />} />
           <Route path="/national/results" element={<NationalResultsPage />} />
           <Route path="/settings" element={<SettingsPage />} />

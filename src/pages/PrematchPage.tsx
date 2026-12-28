@@ -41,70 +41,71 @@ function TeamTable({ data, side }: { data: PrematchData; side: Side }) {
   const team = data.teams[side];
   const predicted = team.source === 'predicted';
 
+  // Subgrid shares the row heights with the other team, so the two tables line up.
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 min-w-0">
-      <h3 className="text-lg font-bold text-gray-900">
-        {team.info.name} <span className="text-sm font-normal text-gray-500">{side === 'home' ? 'Home' : 'Away'}</span>
-        <span className={`ml-2 align-middle text-xs font-bold uppercase px-2 py-1 rounded ${BADGE_STYLES[team.source]}`}>
-          {SOURCE_LABELS[team.source]}
-        </span>
-      </h3>
+    <div className="bg-white rounded-lg shadow-md p-4 min-w-0 grid grid-rows-subgrid row-span-3 gap-y-0">
+      <div>
+        <h3 className="text-lg font-bold text-gray-900">
+          {team.info.name} <span className="text-sm font-normal text-gray-500">{side === 'home' ? 'Home' : 'Away'}</span>
+          <span className={`ml-2 align-middle text-xs font-bold uppercase px-2 py-1 rounded ${BADGE_STYLES[team.source]}`}>
+            {SOURCE_LABELS[team.source]}
+          </span>
+        </h3>
+        {team.lineup && predicted && (
+          <p className="text-xs text-gray-500 mb-2">
+            Based on {team.basis.length} of the last {FIXTURES_USED} fixtures. &ldquo;At no.&rdquo; is how often the
+            player wore that number in them.
+          </p>
+        )}
+      </div>
       {!team.lineup ? (
         <p className="py-6 text-gray-600">
           No lineup has been submitted and there are no recent lineups to predict one from.
         </p>
       ) : (
-        <>
-          {predicted && (
-            <p className="text-xs text-gray-500 mb-2">
-              Based on {team.basis.length} of the last {FIXTURES_USED} fixtures. &ldquo;At no.&rdquo; is how often the
-              player wore that number in them.
-            </p>
-          )}
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead>
-                <tr className="border-b-2 border-gray-200 text-xs uppercase text-gray-500">
-                  <th className="px-2 py-2 text-left">No</th>
-                  <th className="px-2 py-2 text-left">Name</th>
-                  {predicted && <th className="px-2 py-2 text-right whitespace-nowrap">At no.</th>}
-                  {MEASURES.map(({ label }) => (
-                    <th key={label} className="px-2 py-2 text-right">{label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {SHIRT_NUMBERS.map((number) => {
-                  const slot = slotFor(data, side, number);
-                  return (
-                    <tr key={number} className={`border-b ${number === 16 ? 'border-t-4 border-t-gray-300' : ''}`}>
-                      <td className="px-2 py-1">{number}</td>
-                      <td className="px-2 py-1 whitespace-nowrap">
-                        {slot?.name}
-                        {slot?.role && <span className="ml-1 text-xs font-bold text-blue-700">{slot.role}</span>}
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="border-b-2 border-gray-200 text-xs uppercase text-gray-500">
+                <th className="px-2 py-2 text-left">No</th>
+                <th className="px-2 py-2 text-left">Name</th>
+                {predicted && <th className="px-2 py-2 text-right whitespace-nowrap">At no.</th>}
+                {MEASURES.map(({ label }) => (
+                  <th key={label} className="px-2 py-2 text-right">{label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SHIRT_NUMBERS.map((number) => {
+                const slot = slotFor(data, side, number);
+                return (
+                  <tr key={number} className={`border-b ${number === 16 ? 'border-t-4 border-t-gray-300' : ''}`}>
+                    <td className="px-2 py-1">{number}</td>
+                    <td className="px-2 py-1 whitespace-nowrap">
+                      {slot?.name}
+                      {slot?.role && <span className="ml-1 text-xs font-bold text-blue-700">{slot.role}</span>}
+                    </td>
+                    {predicted && (
+                      <td className="px-2 py-1 text-right whitespace-nowrap">
+                        {team.picks[number] && `${team.picks[number].inSlot}/${team.basis.length}`}
                       </td>
-                      {predicted && (
-                        <td className="px-2 py-1 text-right whitespace-nowrap">
-                          {team.picks[number] && `${team.picks[number].inSlot}/${team.basis.length}`}
-                        </td>
-                      )}
-                      {MEASURES.map(({ label }, measure) => (
-                        <td key={label} className="px-2 py-1 text-right">
-                          {format(slot?.values[measure] ?? null, measure)}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {team.excluded.length > 0 && (
-            <p className="text-xs text-gray-600 mt-3">
-              Left out: {team.excluded.map((out) => `${playerName(data.players, out.id)} (${out.reason.toLowerCase()})`).join(', ')}
-            </p>
-          )}
-        </>
+                    )}
+                    {MEASURES.map(({ label }, measure) => (
+                      <td key={label} className="px-2 py-1 text-right">
+                        {format(slot?.values[measure] ?? null, measure)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {team.excluded.length > 0 && (
+        <p className="text-xs text-gray-600 mt-3">
+          Left out: {team.excluded.map((out) => `${playerName(data.players, out.id)} (${out.reason.toLowerCase()})`).join(', ')}
+        </p>
       )}
     </div>
   );

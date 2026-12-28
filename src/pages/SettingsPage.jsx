@@ -1,9 +1,8 @@
-import { useBRTools } from '../hooks/useBRTools';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
+import AccessKeyInput from '../components/AccessKeyInput';
 
 function SettingsPage() {
-  const { memberKey, setMemberKey } = useBRTools();
   const navigate = useNavigate();
 
   return (
@@ -24,25 +23,7 @@ function SettingsPage() {
           </button>
         </div>
         
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold mb-4">Access Key</h2>
-          <div className="mb-4">
-            <label htmlFor="memberKey" className="block text-sm font-medium text-gray-700 mb-2">
-              Your Access Key
-            </label>
-            <input
-              type="text"
-              id="memberKey"
-              value={memberKey}
-              onChange={(e) => setMemberKey(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter your access key"
-            />
-            <p className="mt-2 text-sm text-gray-600">
-              Your access key is available in the Me | Account section on blackout rugby classic
-            </p>
-          </div>
-        </div>
+        <AccessKeyInput reason="Your access key tells the tools who you are, so they can show your teams and the details only you can see." />
       </div>
     </div>
   );
