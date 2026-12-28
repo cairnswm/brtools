@@ -29,3 +29,5 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./dist/
           server-dir: ${{ vars.SERVER_DIR }}
+          # Milliseconds. The default of 30 seconds is too short for this server.
+          timeout: 180000
