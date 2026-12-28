@@ -17,9 +17,7 @@ function RequireAccessKey({ title, reason, children }: Props) {
   if (memberKey) return children;
   return (
     <ToolPage title={title}>
-      <div className="max-w-2xl">
-        <AccessKeyInput reason={reason} />
-      </div>
+      <AccessKeyInput reason={reason} />
     </ToolPage>
   );
 }

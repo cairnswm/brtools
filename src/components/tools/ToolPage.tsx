@@ -32,7 +32,7 @@ function ToolPage({ title, links, children }: Props) {
   return (
     <div className="min-h-screen bg-gray-100">
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">{title}</h1>
         {links && <SectionLinks links={links} />}
         {children}

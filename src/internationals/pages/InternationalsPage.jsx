@@ -48,7 +48,7 @@ function InternationalsPage() {
     return (
       <div className="min-h-screen bg-gray-100">
         <Header />
-        <div className="container mx-auto px-4 py-8">
+        <div className="w-full px-4 py-8">
           <div className="text-center">
             <p className="text-gray-600">Loading internationals...</p>
           </div>
@@ -61,7 +61,7 @@ function InternationalsPage() {
     return (
       <div className="min-h-screen bg-gray-100">
         <Header />
-        <div className="container mx-auto px-4 py-8">
+        <div className="w-full px-4 py-8">
           <div className="text-center">
             <p className="text-red-600">{error}</p>
           </div>
@@ -74,7 +74,7 @@ function InternationalsPage() {
     <div className="min-h-screen bg-gray-100">
       <Header />
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">International Teams</h1>
         </div>

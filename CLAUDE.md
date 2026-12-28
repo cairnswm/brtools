@@ -17,6 +17,8 @@ BRTools is a React 18 + Vite + Tailwind SPA of tools for a rugby management game
 - **Deploy**: pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and FTP-deploys `dist/`.
 - Mixed JS/JSX and TS/TSX (`ExportPage.tsx`, `utils/*.ts`). `.github/copilot-instructions.md` sets conventions for new code: prefer TypeScript, define types for API request/response shapes, and always use `fetch`.
 
+- Layout rules are in `DESIGN.md`: pages use the full screen width; the build fails on `container` or `max-w-*`.
+
 ## Architecture
 
 State is held in React Context providers, each paired with a hook (`context/XContext.jsx` + `hooks/useX.js`; the hook throws if used outside its provider).

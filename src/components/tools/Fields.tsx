@@ -4,7 +4,7 @@ export const INPUT = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
+    <label className="flex flex-col flex-1 min-w-[8rem] gap-1 text-sm font-medium text-gray-700">
       {label}
       {children}
     </label>
@@ -23,7 +23,7 @@ export function NumberField({ label, value, onChange, required = true, placehold
   return (
     <Field label={label}>
       <input
-        className={`${INPUT} w-32`}
+        className={`${INPUT} w-full`}
         inputMode="numeric"
         pattern="\d+"
         value={value}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 function Header() {
   return (
     <nav className="bg-white shadow-md">
-      <div className="container mx-auto px-4">
+      <div className="w-full px-4">
         <div className="flex items-center justify-between h-16">
           <Link to="/home" className="text-xl font-bold text-gray-900">BRTools</Link>
           <div className="flex items-center gap-4">

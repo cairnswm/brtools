@@ -103,7 +103,7 @@ function UsagePage() {
     <div className="min-h-screen bg-gray-100">
       <Header />
 
-      <div className="container mx-auto px-4 py-8 space-y-6">
+      <div className="w-full px-4 py-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h1 className="text-3xl font-bold text-gray-900">Page Usage</h1>
           <div className="flex gap-2">

@@ -34,7 +34,7 @@ const TeamDetails = () => {
       <Header />
       <TeamMenu teamId={routeTeamId} />
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         <Routes>
           <Route path="players" element={<PlayerPage />} />
           <Route path="fixtures" element={<TeamFixturesPage />} />

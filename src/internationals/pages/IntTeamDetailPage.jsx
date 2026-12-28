@@ -39,7 +39,7 @@ function IntTeamDetailPage() {
     return (
       <div className="min-h-screen bg-gray-100">
         <Header />
-        <div className="container mx-auto px-4 py-8">
+        <div className="w-full px-4 py-8">
           <div className="text-center">
             <p className="text-gray-600">Loading team...</p>
           </div>
@@ -52,7 +52,7 @@ function IntTeamDetailPage() {
     return (
       <div className="min-h-screen bg-gray-100">
         <Header />
-        <div className="container mx-auto px-4 py-8">
+        <div className="w-full px-4 py-8">
           <div className="text-center">
             <p className="text-gray-600">Team not found</p>
             <button
@@ -75,7 +75,7 @@ function IntTeamDetailPage() {
   return (
     <div className="min-h-screen bg-gray-100">
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         <div className="mb-6">
           <button
             onClick={handleBack}

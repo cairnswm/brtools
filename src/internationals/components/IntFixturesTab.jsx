@@ -505,7 +505,7 @@ function IntFixturesTab() {
                           </div>
 
                           {currentTab === 'matchstats' && (
-                          <div className="max-w-4xl mx-auto space-y-6">
+                          <div className="space-y-6">
 
                             <div className="space-y-3">
                               <h3 className="text-sm font-bold text-gray-700 text-center uppercase tracking-wide">Scoring</h3>
@@ -668,7 +668,7 @@ function IntFixturesTab() {
                           )}
 
                           {currentTab === 'statistics' && (
-                            <div className="max-w-4xl mx-auto">
+                            <div >
                               {loadingStats[fixture.id] ? (
                                 <div className="text-center py-8">
                                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
@@ -895,7 +895,7 @@ function IntFixturesTab() {
 
                     {expandedFixture === fixture.id && (
                       <div className="mt-4 pt-4 border-t border-gray-200">
-                        <div className="max-w-4xl mx-auto space-y-6">
+                        <div className="space-y-6">
                           <div className="flex justify-center">
                             <div className="text-center">
                               <div className="text-xs text-gray-500 uppercase mb-1">Venue</div>

@@ -76,7 +76,7 @@ const IntPlayerDetailPage = () => {
     return (
       <div className="min-h-screen bg-gray-100">
         <Header />
-        <div className="container mx-auto px-4 py-8">
+        <div className="w-full px-4 py-8">
           <div className="text-center">
             <p className="text-gray-600">Player not found</p>
           </div>
@@ -94,7 +94,7 @@ const IntPlayerDetailPage = () => {
   return (
     <div className="min-h-screen bg-gray-100">
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         <button
           onClick={handleBack}
           className="flex items-center text-blue-600 hover:text-blue-800 mb-4"

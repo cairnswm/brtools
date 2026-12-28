@@ -19,7 +19,7 @@ const TeamMenu = () => {
 
   return (
     <div className="bg-white shadow-md mb-6">
-      <div className="container mx-auto px-4">
+      <div className="w-full px-4">
         <div className="flex space-x-6">
           <Link
             to={`/team/${teamId}`}

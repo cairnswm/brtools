@@ -20,7 +20,7 @@ function HomePage() {
     <div className="min-h-screen bg-gray-100">
       <Header />
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Welcome to BlackoutRugby Tools</h1>
         
         {!memberKey && <AccessKeyInput reason="The home page lists your teams, so it needs your access key to find them." />}

@@ -235,7 +235,7 @@ const OfficePage = () => {
         <div className="absolute inset-0 bg-[url('https://images.pexels.com/photos/2834917/pexels-photo-2834917.jpeg?auto=compress&cs=tinysrgb&w=1920')] bg-cover bg-center opacity-20"></div>
 
         <div className="relative z-10 px-8 py-16">
-          <div className="max-w-4xl mx-auto text-center">
+          <div className="text-center">
             <div className="inline-block mb-6 px-6 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
               <span className="text-white/90 text-sm font-medium uppercase tracking-wider">
                 Official Club Headquarters
@@ -252,7 +252,7 @@ const OfficePage = () => {
               </p>
             )}
 
-            <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
+            <p className="text-xl text-white/80 mb-8">
               Excellence in Rugby. Tradition. Victory.
             </p>
 
