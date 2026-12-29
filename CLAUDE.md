@@ -35,3 +35,7 @@ State is held in React Context providers, each paired with a hook (`context/XCon
 - `components/UsageTracker.tsx` records every page change with the API; admins see the totals at `/usage`. Add every new route to `utils/pages.ts`, which `/usage` uses to list unvisited pages.
 - `components/accessElf.js` is a usage-tracking client (called from `App.jsx`); not related to game data.
 - The code has pervasive `[Debug]` `console.log` calls in `App.jsx`/`main.jsx`.
+
+## Commit messages
+
+Follow `.github/commit-instructions.md`: no `feat:`/`bug:` prefixes.
