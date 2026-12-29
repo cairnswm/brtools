@@ -18,15 +18,31 @@ interface TableProps {
   title: string;
   headings: string[];
   empty?: string;
-  rows: { key: string | number; cells: (string | number)[]; onClick?: () => void; selected?: boolean }[];
+  /** Shows a search box with this placeholder, matching each row's `search` text. */
+  searchLabel?: string;
+  rows: { key: string | number; cells: (string | number)[]; search?: string; onClick?: () => void; selected?: boolean }[];
 }
 
-function Table({ title, headings, rows, empty = 'No visits in this period.' }: TableProps) {
+function Table({ title, headings, rows, searchLabel, empty = 'No visits in this period.' }: TableProps) {
+  const [search, setSearch] = useState('');
+  const term = search.trim().toLowerCase();
+  const shown = term ? rows.filter((row) => row.search?.toLowerCase().includes(term)) : rows;
+
   return (
     <div className="bg-white rounded-lg shadow-md p-4 overflow-x-auto">
       <h2 className="text-xl font-semibold text-gray-800 mb-3">{title}</h2>
-      {rows.length === 0 ? (
-        <p className="text-gray-600">{empty}</p>
+      {searchLabel && (
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={searchLabel}
+          aria-label={searchLabel}
+          className="w-full mb-3 px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      )}
+      {shown.length === 0 ? (
+        <p className="text-gray-600">{rows.length === 0 ? empty : `Nothing matches “${search.trim()}”.`}</p>
       ) : (
         <table className="min-w-full text-sm">
           <thead>
@@ -37,7 +53,7 @@ function Table({ title, headings, rows, empty = 'No visits in this period.' }: T
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {shown.map((row) => (
               <tr
                 key={row.key}
                 onClick={row.onClick}
@@ -145,7 +161,12 @@ function UsagePage() {
             <Table
               title="By page"
               headings={['Page', 'Visits', 'Members', 'Last visit']}
-              rows={(pages ?? []).map((p) => ({ key: p.page, cells: [p.page, p.visits, p.members, day(p.last_visit)] }))}
+              searchLabel="Search by page"
+              rows={(pages ?? []).map((p) => ({
+                key: p.page,
+                search: p.page,
+                cells: [p.page, p.visits, p.members, day(p.last_visit)],
+              }))}
             />
             {pages && (
               <Table
@@ -158,8 +179,10 @@ function UsagePage() {
             <Table
               title="By member"
               headings={['Member', 'Visits', 'Pages', 'Last visit']}
+              searchLabel="Search by member name"
               rows={members.map((m) => ({
                 key: m.member_id,
+                search: memberName(m),
                 cells: [memberName(m), m.visits, m.pages, day(m.last_visit)],
                 onClick: () => setSelected(m),
                 selected: selected?.member_id === m.member_id,
@@ -176,16 +199,22 @@ function UsagePage() {
               title="Access keys that did not work"
               headings={['Key entered', 'Member', 'Problem', 'Attempts', 'Last attempt']}
               empty={keyErrorsFailed ?? 'No failed keys in this period.'}
-              rows={(keyErrorsFailed ? [] : keyErrors).map((e) => ({
-                key: e.access_key,
-                cells: [
-                  e.access_key,
-                  e.username || (e.member_id ? `Member ${e.member_id}` : 'Unknown'),
-                  e.reason === 'format' ? 'Wrong format' : 'Rejected by the game',
-                  e.attempts,
-                  new Date(e.modified_at).toLocaleString(),
-                ],
-              }))}
+              searchLabel="Search by key or member"
+              rows={(keyErrorsFailed ? [] : keyErrors).map((e) => {
+                const member = e.username || (e.member_id ? `Member ${e.member_id}` : 'Unknown');
+                return {
+                  key: e.access_key,
+                  // The member number is searchable even when a name is shown.
+                  search: `${e.access_key}\n${member}\n${e.member_id || ''}`,
+                  cells: [
+                    e.access_key,
+                    member,
+                    e.reason === 'format' ? 'Wrong format' : 'Rejected by the game',
+                    e.attempts,
+                    new Date(e.modified_at).toLocaleString(),
+                  ],
+                };
+              })}
             />
           </>
         )}
