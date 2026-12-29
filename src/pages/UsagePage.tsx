@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import { useBRTools } from '../hooks/useBRTools';
 import { loadAccessKeyErrors, type AccessKeyError } from '../utils/accessKey';
-import { unusedPages } from '../utils/pages';
+import { PAGE_COUNT, unusedPages } from '../utils/pages';
 import { loadUsage, type MemberPageTotal, type MemberTotal, type PageTotal } from '../utils/usage';
 
 const PERIODS = [7, 30, 90];
@@ -20,13 +20,16 @@ interface TableProps {
   empty?: string;
   /** Shows a search box with this placeholder, matching each row's `search` text. */
   searchLabel?: string;
-  rows: { key: string | number; cells: (string | number)[]; search?: string; onClick?: () => void; selected?: boolean }[];
+  /** Adds a totals row: how many rows are shown, and the sum of the `sum` column. */
+  total: { one: string; many: string; sum?: number };
+  rows: { key: string | number; cells: (string | number)[]; search?: string; onClick?: () => void; selected?: boolean; uncounted?: boolean }[];
 }
 
-function Table({ title, headings, rows, searchLabel, empty = 'No visits in this period.' }: TableProps) {
+function Table({ title, headings, rows, searchLabel, total, empty = 'No visits in this period.' }: TableProps) {
   const [search, setSearch] = useState('');
   const term = search.trim().toLowerCase();
   const shown = term ? rows.filter((row) => row.search?.toLowerCase().includes(term)) : rows;
+  const counted = shown.filter((row) => !row.uncounted).length;
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4 overflow-x-auto">
@@ -65,6 +68,16 @@ function Table({ title, headings, rows, searchLabel, empty = 'No visits in this 
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr className="border-t-2 font-semibold text-gray-900">
+              {headings.map((heading, i) => (
+                <td key={heading} className="py-2 pr-4">
+                  {i === 0 && `Total: ${counted} ${counted === 1 ? total.one : total.many}`}
+                  {i > 0 && i === total.sum && shown.reduce((sum, row) => sum + Number(row.cells[i]), 0).toLocaleString()}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
         </table>
       )}
     </div>
@@ -134,6 +147,19 @@ function UsagePage() {
     };
   }, [selected, days, memberKey]);
 
+  const unused = unusedPages((pages ?? []).map((p) => p.page));
+  const totalVisits = (pages ?? []).reduce((sum, p) => sum + Number(p.visits), 0);
+  const anonymousVisits = Number(members.find((m) => m.member_id === 0)?.visits ?? 0);
+  const memberCount = members.filter((m) => m.member_id !== 0).length;
+  const summary: [string, string][] = [
+    ['Unique pages visited', `${PAGE_COUNT - unused.length} of ${PAGE_COUNT}`],
+    ['Total page visits', totalVisits.toLocaleString()],
+    ['Unique members', memberCount.toLocaleString()],
+    ['Visits by members', (totalVisits - anonymousVisits).toLocaleString()],
+    ['Anonymous visits', anonymousVisits.toLocaleString()],
+    ['Visits per member', memberCount ? ((totalVisits - anonymousVisits) / memberCount).toFixed(1) : '0'],
+  ];
+
   return (
     <div className="min-h-screen bg-gray-100">
       <Header />
@@ -158,10 +184,21 @@ function UsagePage() {
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{error}</div>
         ) : (
           <>
+            {pages && (
+              <dl className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+                {summary.map(([label, value]) => (
+                  <div key={label} className="bg-white rounded-lg shadow-md p-4">
+                    <dt className="text-sm text-gray-500">{label}</dt>
+                    <dd className="text-2xl font-bold text-gray-900">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <Table
               title="By page"
               headings={['Page', 'Visits', 'Members', 'Last visit']}
               searchLabel="Search by page"
+              total={{ one: 'page', many: 'pages', sum: 1 }}
               rows={(pages ?? []).map((p) => ({
                 key: p.page,
                 search: p.page,
@@ -173,16 +210,20 @@ function UsagePage() {
                 title="Not used in this period"
                 headings={['Page', 'Visits']}
                 empty="Every page was visited."
-                rows={unusedPages(pages.map((p) => p.page)).map((page) => ({ key: page, cells: [page, 0] }))}
+                total={{ one: 'page', many: 'pages' }}
+                rows={unused.map((page) => ({ key: page, cells: [page, 0] }))}
               />
             )}
             <Table
               title="By member"
               headings={['Member', 'Visits', 'Pages', 'Last visit']}
               searchLabel="Search by member name"
+              total={{ one: 'member', many: 'members', sum: 1 }}
               rows={members.map((m) => ({
                 key: m.member_id,
                 search: memberName(m),
+                // Anonymous visits add to the sum but are not a member.
+                uncounted: m.member_id === 0,
                 cells: [memberName(m), m.visits, m.pages, day(m.last_visit)],
                 onClick: () => setSelected(m),
                 selected: selected?.member_id === m.member_id,
@@ -192,6 +233,7 @@ function UsagePage() {
               <Table
                 title={`Pages used by ${memberName(selected)}`}
                 headings={['Page', 'Visits', 'Last visit']}
+                total={{ one: 'page', many: 'pages', sum: 1 }}
                 rows={memberPages.map((p) => ({ key: p.page, cells: [p.page, p.visits, day(p.last_visit)] }))}
               />
             )}
@@ -200,6 +242,7 @@ function UsagePage() {
               headings={['Key entered', 'Member', 'Problem', 'Attempts', 'Last attempt']}
               empty={keyErrorsFailed ?? 'No failed keys in this period.'}
               searchLabel="Search by key or member"
+              total={{ one: 'key', many: 'keys', sum: 3 }}
               rows={(keyErrorsFailed ? [] : keyErrors).map((e) => {
                 const member = e.username || (e.member_id ? `Member ${e.member_id}` : 'Unknown');
                 return {

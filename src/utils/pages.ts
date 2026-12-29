@@ -35,6 +35,8 @@ const PAGES = [
   '/team/:id/scout',
 ];
 
+export const PAGE_COUNT = PAGES.length;
+
 /** The pages of the app that are not among `visited`. */
 export const unusedPages = (visited: string[]): string[] => {
   const seen = new Set(visited.map((page) => page.replace(/(?<=.)\/$/, '')));
