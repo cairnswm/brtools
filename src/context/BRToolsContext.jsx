@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { debounce } from '../utils/debounce';
 import { API_BASE_URL } from '../config/api';
 import { memberIdOf } from '../api/client';
+import { checkAccessKey } from '../utils/accessKey';
 
 export const BRToolsContext = createContext();
 
@@ -17,6 +18,8 @@ export function BRToolsProvider({ children }) {
     return saved || '';
   });
 
+  // What is wrong with the saved key: null, 'format' or 'rejected'.
+  const [keyProblem, setKeyProblem] = useState(null);
   const [teams, setTeams] = useState([]);
   const [cachedTeams, setCachedTeams] = useState({});
   const [memberData, setMemberData] = useState(null);
@@ -48,6 +51,20 @@ export function BRToolsProvider({ children }) {
       fetchTeams(uncachedTeamIds);
     }
   }, [cachedTeams, fetchTeams]);
+
+  // Also records the member as soon as there is a key, including one saved earlier.
+  useEffect(() => {
+    let current = true;
+    setKeyProblem(null);
+    if (memberKey) {
+      checkAccessKey(memberKey).then((problem) => {
+        if (current) setKeyProblem(problem);
+      });
+    }
+    return () => {
+      current = false;
+    };
+  }, [memberKey]);
 
   useEffect(() => {
     localStorage.setItem('brtools-member-key', memberKey);
@@ -157,6 +174,7 @@ export function BRToolsProvider({ children }) {
     <BRToolsContext.Provider value={{
       memberKey,
       setMemberKey,
+      keyProblem,
       teams,
       memberData,
       loading,

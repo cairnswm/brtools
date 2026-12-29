@@ -29,7 +29,7 @@ State is held in React Context providers, each paired with a hook (`context/XCon
 - API paths are `/{thing}/{id}/{detail}`, with `/{thing}/nat/{id}` and `/{thing}/u20/{id}` for internationals (`fixture`, `team`, `player`).
 - API responses are `{ data }` or `{ error }`; `data` is Blackout Rugby's JSON, so `data.data.status === 'Ok'`. Match and reporter summaries are converted to the app's shapes by `api/convert.ts`; `api/client.ts` has the fetch helpers.
 - The newer tools (finances, scout report, team extract, player lookup, friendly comps, national and international tables) build `Sheet` objects (`utils/sheets.ts`) in `utils/*.ts`; `components/tools/SheetTables.tsx` shows them and exports the same data to Excel. Form controls and `ToolPage` are in `components/tools/`, shared loaders in `api/tools.ts`, request state in `hooks/useTask.ts`.
-- Ask for the access key only through `components/AccessKeyInput.tsx`; wrap a route in `components/RequireAccessKey.tsx` if its page is useless without a key.
+- Ask for the access key only through `components/AccessKeyInput.tsx`; wrap a route in `components/RequireAccessKey.tsx` if its page is useless without a key. `BRToolsContext.keyProblem` says whether the saved key works; show the input when it does not.
 - The home page tool menu is the `TOOLS` list in `components/IconMenu.jsx`; an entry with `items` is a sub menu.
 - Blackout Rugby hides skills (zeros) on other managers' teams.
 - `components/UsageTracker.tsx` records every page change with the API; admins see the totals at `/usage`. Add every new route to `utils/pages.ts`, which `/usage` uses to list unvisited pages.

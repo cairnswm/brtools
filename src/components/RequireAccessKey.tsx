@@ -11,10 +11,10 @@ interface Props {
   children: ReactNode;
 }
 
-/** Shows the tool only once there is an access key, asking for one first. */
+/** Shows the tool only once there is a working access key, asking for one first. */
 function RequireAccessKey({ title, reason, children }: Props) {
-  const { memberKey } = useBRTools();
-  if (memberKey) return children;
+  const { memberKey, keyProblem } = useBRTools();
+  if (memberKey && !keyProblem) return children;
   return (
     <ToolPage title={title}>
       <AccessKeyInput reason={reason} />

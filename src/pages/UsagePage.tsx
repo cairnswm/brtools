@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import { useBRTools } from '../hooks/useBRTools';
+import { loadAccessKeyErrors, type AccessKeyError } from '../utils/accessKey';
 import { unusedPages } from '../utils/pages';
 import { loadUsage, type MemberPageTotal, type MemberTotal, type PageTotal } from '../utils/usage';
 
@@ -62,6 +63,24 @@ function UsagePage() {
   const [selected, setSelected] = useState<MemberTotal | null>(null);
   const [memberPages, setMemberPages] = useState<MemberPageTotal[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [keyErrors, setKeyErrors] = useState<AccessKeyError[]>([]);
+  const [keyErrorsFailed, setKeyErrorsFailed] = useState<string | null>(null);
+
+  // Loaded on its own so that a problem here leaves the usage tables showing.
+  useEffect(() => {
+    let current = true;
+    setKeyErrorsFailed(null);
+    loadAccessKeyErrors(days, memberKey)
+      .then((rows) => {
+        if (current) setKeyErrors(rows);
+      })
+      .catch((err: Error) => {
+        if (current) setKeyErrorsFailed(err.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [days, memberKey]);
 
   useEffect(() => {
     let current = true;
@@ -153,6 +172,21 @@ function UsagePage() {
                 rows={memberPages.map((p) => ({ key: p.page, cells: [p.page, p.visits, day(p.last_visit)] }))}
               />
             )}
+            <Table
+              title="Access keys that did not work"
+              headings={['Key entered', 'Member', 'Problem', 'Attempts', 'Last attempt']}
+              empty={keyErrorsFailed ?? 'No failed keys in this period.'}
+              rows={(keyErrorsFailed ? [] : keyErrors).map((e) => ({
+                key: e.access_key,
+                cells: [
+                  e.access_key,
+                  e.username || (e.member_id ? `Member ${e.member_id}` : 'Unknown'),
+                  e.reason === 'format' ? 'Wrong format' : 'Rejected by the game',
+                  e.attempts,
+                  new Date(e.modified_at).toLocaleString(),
+                ],
+              }))}
+            />
           </>
         )}
       </div>
