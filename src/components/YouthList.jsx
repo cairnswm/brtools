@@ -1,5 +1,6 @@
 import { useTeam } from '../hooks/useTeam';
 import { formatCSR } from "../utils/formatters";
+import { predictedCsr } from "../utils/teamExtract";
 import YouthSortBar from "./YouthSortBar";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
@@ -10,22 +11,6 @@ const YouthList = ({ youth }) => {
   const SortIcon = ({ field }) => {
     if (sortField !== field) return null;
     return <span className="ml-1">{sortDirection === "asc" ? "↑" : "↓"}</span>;
-  };
-
-  const calculateCSR = (player) => {
-    const pow = (value) => Math.pow(value - 1, 3.79);
-    return (
-      pow(player.stamina) +
-      pow(player.handling) +
-      pow(player.attack) +
-      pow(player.defense) +
-      pow(player.technique) +
-      pow(player.strength) +
-      pow(player.speed) +
-      pow(player.jumping) +
-      pow(player.agility) +
-      pow(player.kicking)
-    );
   };
 
   SortIcon.propTypes = {
@@ -64,7 +49,7 @@ const YouthList = ({ youth }) => {
                 className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
                 onClick={() => handleSort("csr")}
               >
-                CSR
+                Approx CSR
                 <SortIcon field="csr" />
               </th>
               <th
@@ -78,8 +63,8 @@ const YouthList = ({ youth }) => {
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {youth.map((player) => {
-              const csr = calculateCSR(player);
-              const csrFormatted = formatCSR(csr);
+              const csr = predictedCsr(player).withForm;
+              const csrFormatted = csr === null ? { value: "–", color: "text-gray-400" } : formatCSR(csr);
               return (
                 <tr key={player.id}>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">

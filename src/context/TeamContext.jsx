@@ -3,6 +3,7 @@ import { useBRTools } from '../hooks/useBRTools';
 import * as XLSX from 'xlsx';
 import PropTypes from 'prop-types';
 import { API_BASE_URL } from '../config/api';
+import { predictedCsr } from '../utils/teamExtract';
 
 export const TeamContext = createContext();
 
@@ -265,26 +266,10 @@ export function TeamProvider({ children }) {
     let aValue = a[sortField];
     let bValue = b[sortField];
     
-    // For CSR, we need to calculate it since it's not stored directly
+    // Youth have no CSR yet, so sort on the estimate. Hidden skills sort last.
     if (sortField === 'csr') {
-      const calculateCSR = (player) => {
-        const pow = (value) => Math.pow(value - 1, 3.79);
-        return (
-          pow(player.stamina) +
-          pow(player.handling) +
-          pow(player.attack) +
-          pow(player.defense) +
-          pow(player.technique) +
-          pow(player.strength) +
-          pow(player.speed) +
-          pow(player.jumping) +
-          pow(player.agility) +
-          pow(player.kicking)
-        );
-      };
-      
-      aValue = calculateCSR(a);
-      bValue = calculateCSR(b);
+      aValue = predictedCsr(a).withForm ?? -Infinity;
+      bValue = predictedCsr(b).withForm ?? -Infinity;
     }
     else if (['age', 'energy', 'jersey', 'stamina', 'handling', 'attack', 'defense', 'technique', 'strength', 'jumping', 'speed', 'agility', 'kicking'].includes(sortField)) {
       aValue = Number(aValue);
@@ -384,7 +369,7 @@ export function TeamProvider({ children }) {
       'First Name': player.fname,
       'Last Name': player.lname,
       Age: Number(player.age),
-      CSR: Number(player.csr),
+      'Approx CSR': predictedCsr(player).withForm ?? "",
       Energy: Number(player.energy),
       Form: Number(player.form),
       Leadership: Number(player.leadership),

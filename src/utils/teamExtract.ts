@@ -16,10 +16,22 @@ const birthday = (p: ApiPlayer) => formatBirthday(String(p.birthday ?? ''));
 const skillsShown = (player: ApiPlayer) => SKILLS.some((skill) => number(player[skill]) > 0);
 const skillCells = (player: ApiPlayer): Cell[] => SKILLS.map((skill) => (skillsShown(player) ? number(player[skill]) : null));
 
+/** Scouting can give a youth skill as a band instead of a number; each counts as the bottom of its band. */
+const BANDS: Record<string, number> = { low: 1, medium: 6, high: 11 };
+
+/** A skill to estimate from: an unknown one is guessed as the square root of the player's stars. */
+const estimatedSkill = (player: ApiPlayer, skill: (typeof SKILLS)[number]): number => {
+  const value = String(player[skill] ?? '').trim().toLowerCase();
+  return BANDS[value] ?? (number(value) || Math.sqrt(number(player.scouting_stars_used)));
+};
+
+/** False only when every skill is zero, which is how another team's players arrive. */
+const canEstimate = (player: ApiPlayer) => SKILLS.some((skill) => String(player[skill] ?? '0') !== '0');
+
 /** BRExport's estimate of a youth player's CSR once promoted, from the skills alone. */
 export const predictedCsr = (player: ApiPlayer) => {
-  if (!skillsShown(player)) return { high: null, medium: null, low: null, withForm: null };
-  const at = (power: number) => SKILLS.reduce((sum, skill) => sum + Math.pow(Math.max(0, number(player[skill]) - 1), power), 0);
+  if (!canEstimate(player)) return { high: null, medium: null, low: null, withForm: null };
+  const at = (power: number) => SKILLS.reduce((sum, skill) => sum + Math.pow(Math.max(0, estimatedSkill(player, skill) - 1), power), 0);
   const [high, medium, low] = [at(3.89), at(3.79), at(3.69)];
   return {
     high: Math.round(high),
