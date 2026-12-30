@@ -10,6 +10,7 @@ import StadiumCalculator from './pages/team/StadiumCalculator';
 import TeamDetails from './pages/team/TeamDetails';
 import SettingsPage from './pages/SettingsPage';
 import UsagePage from './pages/UsagePage';
+import MarketSalesPage from './pages/MarketSalesPage';
 import UsageTracker from './components/UsageTracker';
 import ScoutingPage from './pages/scouting/ScoutingPage';
 import InternationalsPage from './internationals/pages/InternationalsPage';
@@ -99,6 +100,7 @@ const App = () => {
           <Route path="/export" element={<ExportPage />} />
           <Route path="/prematch" element={<PrematchPage />} />
           <Route path="/usage" element={<UsagePage />} />
+          <Route path="/market-sales" element={<MarketSalesPage />} />
           <Route
             path="/team/:teamId/*"
             element={

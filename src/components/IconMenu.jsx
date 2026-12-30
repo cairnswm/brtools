@@ -9,6 +9,7 @@ import PrematchIcon from './PrematchIcon';
 import FriendlyIcon from './FriendlyIcon';
 import NationalIcon from './NationalIcon';
 import UsageIcon from './UsageIcon';
+import MarketIcon from './MarketIcon';
 import { useBRTools } from '../hooks/useBRTools';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 
@@ -16,6 +17,7 @@ import { useIsAdmin } from '../hooks/useIsAdmin';
 const TOOLS = [
   { label: 'Stadium Calculator', icon: StadiumIcon, to: '/stadium-calculator' },
   { label: 'Scouting', icon: ScoutingIcon, to: '/scouting' },
+  { label: 'Market Sales', icon: MarketIcon, to: '/market-sales' },
   { label: 'Internationals', icon: InternationalsIcon, to: '/internationals' },
   { label: 'Match Export', icon: ExportIcon, to: '/export' },
   { label: 'Pre-Match Report', icon: PrematchIcon, to: '/prematch' },

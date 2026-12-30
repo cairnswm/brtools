@@ -10,6 +10,7 @@ const PAGES = [
   '/stadium-calculator',
   '/export',
   '/prematch',
+  '/market-sales',
   '/scouting',
   '/scouting/lookup',
   '/friendly-comps/results',
