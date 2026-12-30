@@ -17,6 +17,7 @@ import InternationalsPage from './internationals/pages/InternationalsPage';
 import IntTeamDetailPage from './internationals/pages/IntTeamDetailPage';
 import IntPlayerDetailPage from './internationals/pages/IntPlayerDetailPage';
 import ExportPage from './pages/ExportPage';
+import TeamExportPage from './pages/TeamExportPage';
 import PrematchPage from './pages/PrematchPage';
 import PlayerLookupPage from './pages/scouting/PlayerLookupPage';
 import FriendlyResultsPage from './pages/friendly/FriendlyResultsPage';
@@ -97,6 +98,7 @@ const App = () => {
           <Route path="/national/rankings" element={<NationalRankPage />} />
           <Route path="/national/results" element={<NationalResultsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/team-export" element={<TeamExportPage />} />
           <Route path="/export" element={<ExportPage />} />
           <Route path="/prematch" element={<PrematchPage />} />
           <Route path="/usage" element={<UsagePage />} />

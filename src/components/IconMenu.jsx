@@ -5,6 +5,7 @@ import StadiumIcon from './StadiumIcon';
 import ScoutingIcon from './ScoutingIcon';
 import InternationalsIcon from './InternationalsIcon';
 import ExportIcon from './ExportIcon';
+import TeamExportIcon from './TeamExportIcon';
 import PrematchIcon from './PrematchIcon';
 import FriendlyIcon from './FriendlyIcon';
 import NationalIcon from './NationalIcon';
@@ -19,6 +20,7 @@ const TOOLS = [
   { label: 'Scouting', icon: ScoutingIcon, to: '/scouting' },
   { label: 'Market Sales', icon: MarketIcon, to: '/market-sales' },
   { label: 'Internationals', icon: InternationalsIcon, to: '/internationals' },
+  { label: 'Team Export', icon: TeamExportIcon, to: '/team-export' },
   { label: 'Match Export', icon: ExportIcon, to: '/export' },
   { label: 'Pre-Match Report', icon: PrematchIcon, to: '/prematch' },
   {

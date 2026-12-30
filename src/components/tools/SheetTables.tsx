@@ -21,7 +21,7 @@ function SheetTables({ sheets, fileName }: Props) {
         <div className="flex flex-wrap gap-2">
           {sheets.map((item, index) => (
             <button
-              key={item.name}
+              key={index}
               type="button"
               onClick={() => setSelected(index)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium ${item === sheet ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}

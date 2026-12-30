@@ -45,10 +45,10 @@ function MarketSalesPage() {
       {data && (
         <>
           <div className="bg-white rounded-lg shadow-md p-4 mb-6 text-sm text-gray-600">
-            {data.sales.length.toLocaleString()} closed auctions match. {data.openListings.toLocaleString()} players are on the market
+            {data.sales.length.toLocaleString()} closed {data.sales.length === 1 ? 'auction matches' : 'auctions match'}. {data.openListings.toLocaleString()} players are on the market
             now{data.trackingSince && `, and sales have been recorded since ${data.trackingSince.slice(0, 10)}`}.
             {data.truncated && ' Only the newest are shown; narrow the filters to see the rest.'}
-            {data.sales.length === 0 && ' A sale appears here once its auction has closed and the daily update has run.'}
+            {data.sales.length === 0 && ' A sale appears here once its auction has closed and the next hourly update has run.'}
           </div>
           {data.sales.length > 0 && <SheetTables sheets={marketSheets(data.sales)} fileName="transfer_market_sales" />}
         </>

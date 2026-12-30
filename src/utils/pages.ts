@@ -8,6 +8,7 @@ const PAGES = [
   '/settings',
   '/usage',
   '/stadium-calculator',
+  '/team-export',
   '/export',
   '/prematch',
   '/market-sales',

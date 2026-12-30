@@ -1,5 +1,6 @@
 // Loaders shared by the tools. Each throws with a message fit to show the user.
 import { apiErrorMessage, apiGet } from './client';
+import type { Squad } from '../utils/teamExtract';
 import type { ApiPlayer, ApiTeam, MatchResult, SideType, Standing } from '../types/tools';
 
 export const requireData = async <T>(path: string, memberKey: string): Promise<T> => {
@@ -41,6 +42,36 @@ export const loadSquad = async (teamId: string, memberKey: string, type: SideTyp
     memberKey,
   );
   return Object.values(data.players ?? {});
+};
+
+/** Team ids typed by a person, separated by commas, spaces or new lines. */
+export const parseTeamIds = (text: string): string[] => {
+  const list = [...new Set(text.split(/[\s,]+/).filter(Boolean))];
+  if (list.length === 0 || list.some((id) => !/^\d+$/.test(id))) throw new Error('Enter team IDs, separated by commas');
+  return list;
+};
+
+/** Each team with its players and youth, in the order asked for. National and under 20 teams have no youth. */
+export const loadSquads = async (
+  ids: string[], memberKey: string, type: SideType, { main, youth }: { main: boolean; youth: boolean },
+): Promise<Squad[]> => {
+  const teams = await loadTeamDetails(ids, memberKey, type);
+  const squads: Squad[] = [];
+  for (const id of ids) {
+    if (!teams[id]) throw new Error(`Unknown team ID ${id}`);
+    // A team with nobody in it must not stop the other teams from loading.
+    const squad = (isYouth: boolean) =>
+      loadSquad(id, memberKey, type, isYouth).catch((error: Error) => {
+        if (/^No .*found$/i.test(error.message)) return [];
+        throw error;
+      });
+    const [players, youthPlayers] = await Promise.all([
+      main ? squad(false) : null,
+      youth && !type ? squad(true) : null,
+    ]);
+    squads.push({ team: teams[id], players, youth: youthPlayers });
+  }
+  return squads;
 };
 
 export const loadResults = async (path: string, memberKey: string): Promise<MatchResult[]> =>

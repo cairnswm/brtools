@@ -1,4 +1,4 @@
-// Transfer market sales, as recorded daily by the API (GET /market/sales).
+// Transfer market sales, as recorded hourly by the API (GET /market/sales).
 import type { Cell, Sheet } from './sheets';
 
 const SKILLS = [

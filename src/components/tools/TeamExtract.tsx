@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Field, INPUT, QueryForm, SelectField, TaskStatus } from './Fields';
 import { useBRTools } from '../../hooks/useBRTools';
 import { useTask } from '../../hooks/useTask';
-import { loadSquad, loadTeamDetails } from '../../api/tools';
-import { extractSheets, type Squad } from '../../utils/teamExtract';
+import { loadSquads, parseTeamIds } from '../../api/tools';
+import { extractSheets } from '../../utils/teamExtract';
 import { downloadSheets } from '../../utils/sheets';
 import type { SideType } from '../../types/tools';
 
@@ -22,18 +22,7 @@ function TeamExtract({ teamId }: { teamId: string }) {
 
   const download = () =>
     run(async () => {
-      const list = ids.split(/[\s,]+/).filter(Boolean);
-      if (list.length === 0 || list.some((id) => !/^\d+$/.test(id))) throw new Error('Enter team IDs, separated by commas');
-      const teams = await loadTeamDetails(list, memberKey, type);
-      const squads: Squad[] = [];
-      for (const id of list) {
-        if (!teams[id]) throw new Error(`Unknown team ID ${id}`);
-        const [players, youthPlayers] = await Promise.all([
-          main ? loadSquad(id, memberKey, type) : null,
-          youth && !type ? loadSquad(id, memberKey, type, true) : null,
-        ]);
-        squads.push({ team: teams[id], players, youth: youthPlayers });
-      }
+      const squads = await loadSquads(parseTeamIds(ids), memberKey, type, { main, youth });
       const name = squads.length === 1 ? squads[0].team.name : 'teams';
       downloadSheets(`extract_${name}`, extractSheets(squads, type));
       return squads.length;

@@ -67,6 +67,44 @@ const minimumSalary = (players: ApiPlayer[]): number => Math.round(average(top(p
 
 const tenthCsr = (players: ApiPlayer[]): number => number(top(players, 'csr', 10)[9]?.csr);
 
+const seniorSheet = (name: string, players: ApiPlayer[]): Sheet => ({
+  name,
+  headers: [
+    'ID', 'Name', 'Salary', 'CSR', 'Age', 'Birthday', 'Height', 'Weight', 'Aggression', 'Discipline', 'Leadership',
+    'Experience', 'Form', 'Energy', ...SKILL_HEADERS, 'Nationality',
+  ],
+  rows: players.map((p) => [
+    Number(p.id), p.name, number(p.salary), number(p.csr), number(p.age), birthday(p), number(p.height),
+    number(p.weight), number(p.aggression), number(p.discipline), number(p.leadership), number(p.experience),
+    number(p.form), number(p.energy), ...skillCells(p), nationality(p),
+  ]),
+});
+
+const youthSheet = (name: string, youth: ApiPlayer[]): Sheet => ({
+  name,
+  headers: [
+    'ID', 'Name', 'Stars', 'Age', 'Birthday', 'Weight', 'Height', 'Aggression', 'Discipline', 'Leadership',
+    'Experience', 'Form', 'Energy', ...SKILL_HEADERS, 'Nationality', 'High CSR', 'Med CSR', 'Low CSR', 'CSR with form',
+  ],
+  rows: youth.map((p) => {
+    const csr = predictedCsr(p);
+    return [
+      Number(p.id), p.name, number(p.scouting_stars_used), number(p.age), birthday(p), number(p.weight),
+      number(p.height), number(p.aggression), number(p.discipline), number(p.leadership), number(p.experience),
+      number(p.form), number(p.energy), ...skillCells(p), nationality(p),
+      csr.high, csr.medium, csr.low, csr.withForm,
+    ];
+  }),
+});
+
+/** Only the players: a tab per team, and one for its youth when they were loaded. */
+export const playerSheets = (squads: Squad[]): Sheet[] =>
+  squads.flatMap(({ team, players, youth }) => [
+    ...(players ? [seniorSheet(team.name, players)] : []),
+    // Cut the name short enough that "youth" survives Excel's 31 character limit.
+    ...(youth ? [youthSheet(`${team.name.slice(0, 25)} youth`, youth)] : []),
+  ]);
+
 const teamSheets = ({ team, players, youth }: Squad, international: boolean): Sheet[] => {
   const details: Cell[][] = [
     ['Team ID', Number(team.id)],
@@ -84,18 +122,7 @@ const teamSheets = ({ team, players, youth }: Squad, international: boolean): Sh
   const sheets: Sheet[] = [{ name: `${team.name} info`, headers: ['Detail', 'Value'], rows: details }];
 
   if (players) {
-    sheets.push({
-      name: `${team.name} players`,
-      headers: [
-        'ID', 'Name', 'Salary', 'CSR', 'Age', 'Birthday', 'Height', 'Weight', 'Aggression', 'Discipline', 'Leadership',
-        'Experience', 'Form', 'Energy', ...SKILL_HEADERS, 'Nationality',
-      ],
-      rows: players.map((p) => [
-        Number(p.id), p.name, number(p.salary), number(p.csr), number(p.age), birthday(p), number(p.height),
-        number(p.weight), number(p.aggression), number(p.discipline), number(p.leadership), number(p.experience),
-        number(p.form), number(p.energy), ...skillCells(p), nationality(p),
-      ]),
-    });
+    sheets.push(seniorSheet(`${team.name} players`, players));
     sheets.push({
       name: `${team.name} averages`,
       headers: ['Group', 'Salary', 'CSR', 'Age', 'Aggression', 'Discipline', 'Leadership', 'Experience', 'Form', 'Energy'],
@@ -103,24 +130,7 @@ const teamSheets = ({ team, players, youth }: Squad, international: boolean): Sh
     });
   }
 
-  if (youth) {
-    sheets.push({
-      name: `${team.name} youth`,
-      headers: [
-        'ID', 'Name', 'Stars', 'Age', 'Birthday', 'Weight', 'Height', 'Aggression', 'Discipline', 'Leadership',
-        'Experience', 'Form', 'Energy', ...SKILL_HEADERS, 'Nationality', 'High CSR', 'Med CSR', 'Low CSR', 'CSR with form',
-      ],
-      rows: youth.map((p) => {
-        const csr = predictedCsr(p);
-        return [
-          Number(p.id), p.name, number(p.scouting_stars_used), number(p.age), birthday(p), number(p.weight),
-          number(p.height), number(p.aggression), number(p.discipline), number(p.leadership), number(p.experience),
-          number(p.form), number(p.energy), ...skillCells(p), nationality(p),
-          csr.high, csr.medium, csr.low, csr.withForm,
-        ];
-      }),
-    });
-  }
+  if (youth) sheets.push(youthSheet(`${team.name} youth`, youth));
   return sheets;
 };
 
