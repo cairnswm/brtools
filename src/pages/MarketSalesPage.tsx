@@ -50,7 +50,7 @@ function MarketSalesPage() {
             {data.truncated && ' Only the newest are shown; narrow the filters to see the rest.'}
             {data.sales.length === 0 && ' A sale appears here once its auction has closed and the next hourly update has run.'}
           </div>
-          {data.sales.length > 0 && <SheetTables sheets={marketSheets(data.sales)} fileName="transfer_market_sales" initialSheet="Sales" filterable />}
+          {data.sales.length > 0 && <SheetTables sheets={marketSheets(data.sales)} fileName="transfer_market_sales" initialSheet="Sales" filterable sortable />}
         </>
       )}
     </ToolPage>

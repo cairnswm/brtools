@@ -91,6 +91,15 @@ const priceBy = (name: string, heading: string, sales: MarketSale[], keyOf: (sal
   };
 };
 
+const SALES_HEADERS = [
+  'Player', 'Player ID', 'Nat', 'Age', 'CSR', 'Result', 'Price', 'Closed',
+  ...SKILLS.map(([, label]) => label), ...TRAITS.map(([, label]) => label), 'Height', 'Weight', 'Salary',
+];
+
+/** Stamina through Weight. */
+const RANGE_COLUMNS = SALES_HEADERS.map((_, column) => column)
+  .slice(SALES_HEADERS.indexOf('Stamina'), SALES_HEADERS.indexOf('Weight') + 1);
+
 export const marketSheets = (sales: MarketSale[]): Sheet[] => [
   priceBy('By age', 'Age', sales, (s) => s.age, (age) => age),
   priceBy(
@@ -100,13 +109,11 @@ export const marketSheets = (sales: MarketSale[]): Sheet[] => [
   ),
   {
     name: 'Sales',
-    headers: [
-      'Player', 'Player ID', 'Nat', 'Age', 'CSR', 'Result', 'Price', 'Closed', 'Season', 'Round',
-      ...SKILLS.map(([, label]) => label), ...TRAITS.map(([, label]) => label), 'Height', 'Weight', 'Salary',
-    ],
+    headers: SALES_HEADERS,
+    rangeColumns: RANGE_COLUMNS,
     rows: sales.map((s) => [
       s.name, String(s.player_id), s.nationality, s.age, s.csr, s.status === 'sold' ? 'Sold' : 'Unsold', s.sale_price,
-      dateTime(s.deadline), s.game_season, s.game_round,
+      dateTime(s.deadline),
       ...SKILLS.map(([key]) => s[key]), ...TRAITS.map(([key]) => s[key]), s.height, s.weight, s.salary,
     ]),
   },

@@ -7,6 +7,8 @@ export interface Sheet {
   name: string;
   headers: string[];
   rows: Cell[][];
+  /** Columns filtered on screen by a minimum and maximum instead of text. */
+  rangeColumns?: number[];
 }
 
 /** Excel allows 31 characters in a sheet name, without []:*?/\ */
