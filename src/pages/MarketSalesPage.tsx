@@ -19,7 +19,7 @@ function MarketSalesPage() {
   const { data, loading, error, run } = useTask<MarketSales>();
 
   const set = (key: keyof SalesQuery) => (value: string) => setQuery((current) => ({ ...current, [key]: value }));
-  const show = () => run(() => requireData<MarketSales>(salesPath(query), memberKey));
+  const search = () => run(() => requireData<MarketSales>(salesPath(query), memberKey));
 
   const date = (key: 'from' | 'to', label: string) => (
     <Field label={label}>
@@ -32,7 +32,7 @@ function MarketSalesPage() {
 
   return (
     <ToolPage title="Transfer Market Sales">
-      <QueryForm onSubmit={show} loading={loading}>
+      <QueryForm onSubmit={search} loading={loading} submitLabel="Search">
         {date('from', 'Closed from')}
         {date('to', 'Closed to')}
         {number('ageMin', 'Youngest')}
@@ -50,7 +50,7 @@ function MarketSalesPage() {
             {data.truncated && ' Only the newest are shown; narrow the filters to see the rest.'}
             {data.sales.length === 0 && ' A sale appears here once its auction has closed and the next hourly update has run.'}
           </div>
-          {data.sales.length > 0 && <SheetTables sheets={marketSheets(data.sales)} fileName="transfer_market_sales" />}
+          {data.sales.length > 0 && <SheetTables sheets={marketSheets(data.sales)} fileName="transfer_market_sales" initialSheet="Sales" filterable />}
         </>
       )}
     </ToolPage>
