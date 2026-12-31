@@ -124,7 +124,7 @@ function SheetTables({ sheets, fileName, initialSheet, filterable = false, sorta
                   <th
                     key={column}
                     aria-sort={sort?.column === column ? (sort.descending ? 'descending' : 'ascending') : undefined}
-                    className="px-3 py-2 text-left align-bottom font-semibold text-gray-600 whitespace-nowrap"
+                    className="px-3 py-2 text-left align-top font-semibold text-gray-600 whitespace-nowrap"
                   >
                     {sortable ? (
                       <button type="button" onClick={() => toggleSort(column)} className="font-semibold hover:text-blue-600">

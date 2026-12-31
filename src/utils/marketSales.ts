@@ -96,9 +96,10 @@ const SALES_HEADERS = [
   ...SKILLS.map(([, label]) => label), ...TRAITS.map(([, label]) => label), 'Height', 'Weight', 'Salary',
 ];
 
-/** Stamina through Weight. */
-const RANGE_COLUMNS = SALES_HEADERS.map((_, column) => column)
-  .slice(SALES_HEADERS.indexOf('Stamina'), SALES_HEADERS.indexOf('Weight') + 1);
+/** Age, CSR, Price, then Stamina through Salary. */
+const RANGE_COLUMNS = SALES_HEADERS.map((_, column) => column).filter(
+  (column) => ['Age', 'CSR', 'Price'].includes(SALES_HEADERS[column]) || column >= SALES_HEADERS.indexOf('Stamina'),
+);
 
 export const marketSheets = (sales: MarketSale[]): Sheet[] => [
   priceBy('By age', 'Age', sales, (s) => s.age, (age) => age),
