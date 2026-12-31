@@ -141,7 +141,13 @@ function SheetTables({ sheets, fileName, initialSheet, filterable = false, sorta
               {rows.map((row, index) => (
                 <tr key={index} className="border-t border-gray-100 hover:bg-gray-50">
                   {row.map((value, column) => (
-                    <td key={column} className="px-3 py-1.5 whitespace-nowrap">{format(value)}</td>
+                    <td key={column} className="px-3 py-1.5 whitespace-nowrap">
+                      {sheet.links?.[column] && value ? (
+                        <a href={sheet.links[column](row)} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                          {format(value)}
+                        </a>
+                      ) : format(value)}
+                    </td>
                   ))}
                 </tr>
               ))}

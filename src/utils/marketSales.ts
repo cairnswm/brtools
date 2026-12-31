@@ -112,6 +112,10 @@ export const marketSheets = (sales: MarketSale[]): Sheet[] => [
     name: 'Sales',
     headers: SALES_HEADERS,
     rangeColumns: RANGE_COLUMNS,
+    links: {
+      [SALES_HEADERS.indexOf('Player')]: (row) =>
+        `https://www.blackoutrugby.com/game/club.squad.php#player=${row[SALES_HEADERS.indexOf('Player ID')]}`,
+    },
     rows: sales.map((s) => [
       s.name, String(s.player_id), s.nationality, s.age, s.csr, s.status === 'sold' ? 'Sold' : 'Unsold', s.sale_price,
       dateTime(s.deadline),

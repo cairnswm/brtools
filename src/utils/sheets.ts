@@ -9,6 +9,8 @@ export interface Sheet {
   rows: Cell[][];
   /** Columns filtered on screen by a minimum and maximum instead of text. */
   rangeColumns?: number[];
+  /** Columns whose cells link to a page on screen, by column index; the address is made from the row. */
+  links?: Record<number, (row: Cell[]) => string>;
 }
 
 /** Excel allows 31 characters in a sheet name, without []:*?/\ */
