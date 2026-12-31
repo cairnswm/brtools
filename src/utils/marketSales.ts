@@ -56,6 +56,14 @@ export const salesPath = (query: SalesQuery): string => {
 
 const CSR_BAND = 25000;
 
+const two = (value: number): string => String(value).padStart(2, '0');
+
+/** "2026-03-07 18:30" in the viewer's time zone. */
+const dateTime = (iso: string): string => {
+  const at = new Date(iso);
+  return `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`;
+};
+
 const median = (sorted: number[]): number => {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
@@ -98,7 +106,7 @@ export const marketSheets = (sales: MarketSale[]): Sheet[] => [
     ],
     rows: sales.map((s) => [
       s.name, String(s.player_id), s.nationality, s.age, s.csr, s.status === 'sold' ? 'Sold' : 'Unsold', s.sale_price,
-      s.deadline.slice(0, 10), s.game_season, s.game_round,
+      dateTime(s.deadline), s.game_season, s.game_round,
       ...SKILLS.map(([key]) => s[key]), ...TRAITS.map(([key]) => s[key]), s.height, s.weight, s.salary,
     ]),
   },
